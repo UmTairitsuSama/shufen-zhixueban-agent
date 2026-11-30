@@ -279,7 +279,13 @@
             <button id="return-banner-close" class="btn xs ghost" type="button">知道了</button>
           </div>
 
+          <div class="chat-resize-handle" data-chat-resize="top" role="separator" tabindex="0"
+            aria-label="调整聊天区高度（上边界）" aria-orientation="horizontal" aria-controls="chatlog"
+            title="向上拖动可扩大聊天区"></div>
           <div id="chatlog" class="chatlog" role="log" aria-live="polite" aria-label="对话记录"></div>
+          <div class="chat-resize-handle" data-chat-resize="bottom" role="separator" tabindex="0"
+            aria-label="调整聊天区高度（下边界）" aria-orientation="horizontal" aria-controls="chatlog"
+            title="向下拖动可扩大聊天区"></div>
 
           <div id="thinking" class="thinking hidden">
             <span id="thinking-text">● 正在实时推理与核验步骤…</span>

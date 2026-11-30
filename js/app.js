@@ -397,6 +397,72 @@
     typesetEl(el);
   }
 
+  function bindChatResize() {
+    const chatlog = $('chatlog');
+    const handles = document.querySelectorAll('[data-chat-resize]');
+    const storageKey = 'sx-v2-chat-height';
+    const minHeight = 240;
+    const maxHeight = 1800;
+    const clampHeight = height => Math.min(maxHeight, Math.max(minHeight, Math.round(height)));
+    const storedHeight = Number(localStorage.getItem(storageKey));
+    if (storedHeight > 0 && Number.isFinite(storedHeight)) {
+      chatlog.style.setProperty('--chatlog-height', clampHeight(storedHeight) + 'px');
+    }
+
+    function resize(height, edge) {
+      const previous = chatlog.offsetHeight;
+      const next = clampHeight(height);
+      if (previous === next) return;
+      const atLatest = chatlog.scrollHeight - chatlog.clientHeight - chatlog.scrollTop <= 12;
+      chatlog.style.setProperty('--chatlog-height', next + 'px');
+      if (atLatest) chatlog.scrollTop = chatlog.scrollHeight;
+      if (edge === 'top') window.scrollBy({ top: next - previous, behavior: 'instant' });
+    }
+
+    const saveHeight = () => localStorage.setItem(storageKey, String(chatlog.offsetHeight));
+    new ResizeObserver(() => {
+      if (!chatlog.offsetHeight) return;
+      handles.forEach(handle => handle.setAttribute('aria-valuenow', String(chatlog.offsetHeight)));
+    }).observe(chatlog);
+
+    handles.forEach(handle => {
+      const edge = handle.dataset.chatResize;
+      const direction = edge === 'top' ? -1 : 1;
+      let drag = null;
+      handle.setAttribute('aria-valuemin', String(minHeight));
+      handle.setAttribute('aria-valuemax', String(maxHeight));
+
+      handle.addEventListener('pointerdown', event => {
+        if (drag || !event.isPrimary || event.button !== 0) return;
+        drag = { id: event.pointerId, y: event.clientY, height: chatlog.offsetHeight };
+        handle.setPointerCapture(event.pointerId);
+        document.documentElement.classList.add('chat-resizing');
+        event.preventDefault();
+      });
+      handle.addEventListener('pointermove', event => {
+        if (drag?.id === event.pointerId) resize(drag.height + (event.clientY - drag.y) * direction, edge);
+      });
+      handle.addEventListener('lostpointercapture', event => {
+        if (drag?.id !== event.pointerId) return;
+        if (drag.height !== chatlog.offsetHeight) saveHeight();
+        drag = null;
+        document.documentElement.classList.remove('chat-resizing');
+      });
+      handle.addEventListener('keydown', event => {
+        const heights = {
+          ArrowUp: chatlog.offsetHeight - 40 * direction,
+          ArrowDown: chatlog.offsetHeight + 40 * direction,
+          Home: minHeight,
+          End: maxHeight
+        };
+        if (!Object.hasOwn(heights, event.key)) return;
+        event.preventDefault();
+        resize(heights[event.key], edge);
+        saveHeight();
+      });
+    });
+  }
+
   function bindChatBubbleEvents(root) {
     root.querySelectorAll('[data-copy-idx]').forEach(btn => {
       btn.onclick = () => {
@@ -1495,6 +1561,7 @@
   initGuideChapterSelect();
   renderModebar();
   renderBank();
+  bindChatResize();
   bindEvents();
   refreshChannelStatus();
 
