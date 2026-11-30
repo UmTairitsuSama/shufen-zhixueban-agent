@@ -1,0 +1,8 @@
+name = "shufen-zhixueban-proxy"
+main = "proxy-worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+DEMO_ENABLED = "true"
+DEEPSEEK_MODEL = "deepseek-chat"
+ALLOWED_ORIGINS = "https://umtairitsusama.github.io,http://127.0.0.1:8787,http://localhost:8787"

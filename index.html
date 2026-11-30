@@ -1,242 +1,446 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>数分智学伴 · 数学分析智能教学智能体</title>
-<meta name="description" content="数分智学伴：用引导式引导学习极限、连续、导数、微分、中值定理与泰勒公式。">
-<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]]},svg:{fontCache:'global'}};</script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/mathjax@3/es5/tex-svg.js';s.defer=true;s.onload=function(){try{MathJax.startup.promise.then(function(){MathJax.typesetPromise().catch(function(){})})}catch(e){}};document.head.appendChild(s)"></script>
-<style>
-:root{--navy:#102a43;--blue:#1769aa;--cyan:#2d9cdb;--ink:#203040;--muted:#627d98;--paper:#f7fafc;--card:#fff;--line:#d9e2ec;--accent:#e9f5ff;--gold:#f4b942;--danger:#c0392b;--shadow:0 14px 40px rgba(16,42,67,.10)}*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#f4f9fd 0,#fff 42%,#eef6fb 100%);color:var(--ink);font-family:"Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;line-height:1.65}button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:1240px;margin:0 auto;padding:0 24px}.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);border-bottom:1px solid rgba(217,226,236,.8)}.topbar-inner{height:70px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;gap:12px;align-items:center;color:var(--navy);font-weight:800}.mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--navy),var(--cyan));color:white;display:grid;place-items:center;font-family:Georgia,serif;font-size:22px;box-shadow:0 8px 18px #b7d8ed}.nav{display:flex;gap:18px;align-items:center}.nav button{border:0;background:none;color:var(--muted);padding:9px 8px}.nav button.active,.nav button:hover{color:var(--blue)}.hero{padding:74px 0 54px;display:grid;grid-template-columns:1.15fr .85fr;gap:46px;align-items:center}.eyebrow{color:var(--blue);font-weight:700;letter-spacing:.12em;font-size:13px}.hero h1{font-size:clamp(34px,5vw,66px);line-height:1.12;color:var(--navy);margin:14px 0 18px;letter-spacing:-.04em}.hero p{font-size:18px;color:var(--muted);max-width:640px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;transition:.2s;display:inline-flex;align-items:center;gap:8px}.btn.primary{color:#fff;background:var(--navy);box-shadow:0 8px 18px rgba(16,42,67,.2)}.btn.secondary{color:var(--blue);background:#e8f4fc;border:1px solid #c7e4f5}.btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--line)}.btn:hover{transform:translateY(-1px);filter:brightness(1.03)}.hero-art{min-height:330px;border-radius:28px;background:radial-gradient(circle at 70% 20%,#bfe8ff,transparent 36%),linear-gradient(145deg,#123250,#1d6c9f 65%,#55b7e4);position:relative;overflow:hidden;box-shadow:var(--shadow)}.hero-art:before{content:"";position:absolute;inset:12% 7%;border:1px solid rgba(255,255,255,.28);border-radius:50%;transform:rotate(-14deg)}.hero-art:after{content:"";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 clamp(24px,4vw,44px) Georgia,serif;transform:rotate(-7deg);text-shadow:0 3px 12px rgba(0,0,0,.22)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.section{padding:42px 0}.section h2{margin:0 0 9px;color:var(--navy);font-size:30px}.section-intro{color:var(--muted);margin:0 0 22px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 7px 24px rgba(16,42,67,.05)}.module{position:relative;overflow:hidden}.module:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cyan)}.module h3{margin:0 0 8px;color:var(--navy)}.module p{margin:0;color:var(--muted);font-size:14px}.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:15px}.tag{background:var(--accent);color:var(--blue);border-radius:999px;padding:4px 9px;font-size:12px}.panel{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}.panel-head h3{margin:0;color:var(--navy)}.modebar{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px;background:#fbfdff;border-bottom:1px solid var(--line)}.mode{padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:13px}.mode.active{background:var(--navy);border-color:var(--navy);color:#fff}.chat{height:460px;overflow:auto;padding:22px;background:linear-gradient(180deg,#f8fbfe,#fff)}.msg{display:flex;margin:0 0 18px}.msg.user{justify-content:flex-end}.bubble{max-width:min(760px,88%);padding:13px 16px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}.assistant .bubble{background:#fff;border:1px solid var(--line);border-top-left-radius:5px}.user .bubble{background:var(--navy);color:#fff;border-top-right-radius:5px}.bubble .label{font-size:12px;font-weight:700;opacity:.68;margin-bottom:4px}.composer{padding:16px 22px;border-top:1px solid var(--line);background:#fff}.composer textarea{width:100%;min-height:82px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:12px;outline:0}.composer textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #d9f1ff}.compose-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.hint{color:var(--muted);font-size:12px}.thinking{color:var(--blue);font-size:13px;padding:0 0 14px}.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.quick button{border:1px solid #c7e4f5;background:#f0f9ff;color:var(--blue);border-radius:999px;padding:7px 10px;font-size:12px}.layout{display:grid;grid-template-columns:1.25fr .75fr;gap:20px}.side-list{display:grid;gap:10px;max-height:520px;overflow:auto}.test-item{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}.test-item small{color:var(--muted)}.test-item button{margin-top:7px}.wrong-empty{color:var(--muted);font-size:14px}.wrong-card{border-left:4px solid var(--gold);padding:12px 14px;background:#fff8e5;border-radius:10px;margin-bottom:10px}.notice{padding:12px 14px;border-radius:12px;background:#eef8f1;color:#276749;border:1px solid #c6e6cf;font-size:13px}.footer{padding:35px 0 50px;color:var(--muted);font-size:13px;text-align:center}.hidden{display:none!important}@media(max-width:900px){.hero{grid-template-columns:1fr;gap:26px;padding-top:48px}.hero-art{min-height:250px}.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:620px){.shell{padding:0 15px}.topbar-inner{height:62px}.brand span{font-size:14px}.nav{gap:4px}.nav button{font-size:12px;padding:7px 4px}.grid{grid-template-columns:1fr}.hero h1{font-size:39px}.hero p{font-size:16px}.hero-art{min-height:210px}.panel-head{padding:15px}.modebar,.chat,.composer{padding-left:14px;padding-right:14px}.chat{height:420px}.bubble{max-width:94%}}
-
-.page-jump{display:grid;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}.page-jump button{border:1px solid var(--line);background:#fff;color:var(--blue);border-radius:10px;padding:8px;text-align:left}.page-jump button:hover{background:var(--accent)}
-</style>
-<style>.hero-equation{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 clamp(24px,4vw,44px) Georgia,serif;transform:rotate(-7deg);text-shadow:0 3px 12px rgba(0,0,0,.22);z-index:2}</style>
-<style>
-.bubble h3,.bubble h4{margin:10px 0 4px;color:var(--navy);font-size:16px}
-.bubble h5,.bubble h6{margin:8px 0 3px;color:var(--navy);font-size:14px}
-.bubble table{white-space:normal;border-collapse:collapse;margin:8px 0;width:100%;font-size:13px}
-.bubble th,.bubble td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
-.bubble hr{border:0;border-top:1px solid var(--line);margin:10px 0}
-.answer-tip{margin:10px 0 0;padding:8px 10px;border-radius:9px;background:#e9f5ff;border:1px solid #c7e4f5;color:var(--blue);font-size:12px;white-space:pre-wrap}
-.diagnosis{background:linear-gradient(135deg,#f2f9ff,#fff);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
-.diagnosis .bar{height:9px;border-radius:999px;background:#e3eef7;overflow:hidden;margin:6px 0;flex:1}
-.diagnosis .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue))}
-.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.stat-row div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 8px;text-align:center}
-.stat-row b{display:block;color:var(--navy);font-size:18px}
-.stat-row span{font-size:11px;color:var(--muted)}
-.topicbar{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:5px}
-.topicbar>span{width:72px;color:var(--muted)}
-.topicbar>b{width:34px;text-align:right;color:var(--navy)}
-.bank-filter{display:grid;gap:7px;padding:12px 16px 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 9px;font-size:12px;color:var(--muted)}
-.chips button.active{background:var(--navy);border-color:var(--navy);color:#fff}
-.bank-filter input{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:13px;outline:0;width:100%}
-.diff-tag{font-size:11px;padding:1px 6px;border-radius:6px;background:#eef6fb;color:var(--blue);margin-left:6px}
-@media(max-width:720px){.stat-row{grid-template-columns:repeat(2,1fr)}}
-.loop-grid{grid-template-columns:repeat(5,1fr)}
-.loop-grid .card{padding:16px}
-.loop-grid .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--accent);color:var(--blue);font-weight:800;margin-bottom:6px}
-@media(max-width:1000px){.loop-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:720px){.loop-grid{grid-template-columns:1fr}}
-.attach-list{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 10px}
-.attach-chip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff;font-size:12px;max-width:240px}
-.attach-chip img{width:34px;height:34px;object-fit:cover;border-radius:6px}
-.attach-pdf{display:grid;place-items:center;width:34px;height:34px;border-radius:6px;background:#ffe9e9;color:#c0392b;font-weight:800;font-size:11px}
-.attach-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
-.attach-chip button{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer}
-.attach-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.attach-thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
-.attach-badge{display:inline-block;padding:4px 8px;border-radius:8px;background:#ffe9e9;color:#c0392b;font-size:12px;font-weight:700}
-.composer.drag{outline:2px dashed var(--cyan);outline-offset:-6px;border-radius:14px}
-.modal{position:fixed;inset:0;z-index:50;background:rgba(16,42,67,.42);display:grid;place-items:center;padding:20px}
-.modal-box{width:min(480px,100%);background:#fff;border-radius:18px;padding:20px 22px;box-shadow:var(--shadow)}
-.modal-box h3{margin:0 0 6px;color:var(--navy)}
-.modal-box label{display:block;margin:10px 0 0;font-size:13px;color:var(--muted)}
-.modal-box input{width:100%;margin-top:5px;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:14px;outline:0}
-.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数分智学伴 V2 · 工科数学分析教学评一体化智能体 × MIT 18.01 全书学案</title>
+  <meta name="description" content="面向《工科数学分析》的引导式教学评一体化智能体，深度融合《MIT 18.01 中文自学学案》（第 0–36 章），实现讲—练—评—诊—读—迁六步闭环。">
+  <link rel="stylesheet" href="assets/theme.css">
+  <script>
+    // 答辩期临时限流代理地址（部署 worker/proxy-worker.js 后填入；留空时支持在右上角 API 设置中填写或使用个人 Key）
+    window.SX_PROXY_URL = "";
+    window.MathJax = {
+      tex: {
+        inlineMath: [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]]
+      },
+      svg: { fontCache: "global" },
+      startup: {
+        ready: function () {
+          window.MathJax.startup.defaultReady();
+          window.MathJax.startup.promise.then(function () {
+            window.MathJax.typesetPromise().catch(function () {});
+          });
+        }
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
+    onerror="var s=document.createElement('script');s.src='https://unpkg.com/mathjax@3/es5/tex-svg.js';s.defer=true;document.head.appendChild(s);"></script>
 </head>
 <body>
-<header class="topbar"><div class="shell topbar-inner"><div class="brand"><div class="mark">∑</div><span>数分智学伴</span></div><nav class="nav"><button data-scroll="home" class="active">首页</button><button data-scroll="nav">知识导航</button><button data-scroll="chat">智能问答</button><button data-scroll="review">错题复盘</button><button id="settings-btn" style="border:0;background:none;color:var(--muted);padding:9px 8px;cursor:pointer">API 设置</button></nav></div></header>
-<main>
-<section id="home" class="shell hero"><div><div class="eyebrow">GUIDED MATH COMPANION · 工科数学分析</div><h1>让每一次卡住，<br><span style="color:var(--cyan)">都变成下一步。</span></h1><p>面向大学数学分析课程的引导式学习智能体。它会先问你“为什么”，再陪你走完每一个关键步骤。</p><div class="actions"><button class="btn primary" data-action="start">开始学习 <span>→</span></button><button class="btn secondary" data-action="guide">解题引导</button><button class="btn ghost" data-action="review">错题复盘</button></div></div><div class="hero-art" aria-label="数学公式视觉"><div class="hero-equation">\(\displaystyle \lim_{x\to0}\frac{\sin x}{x}=1\)</div></div></section>
-<section class="shell section"><div class="grid"><div class="card module"><h3>极限与连续</h3><p>从 ε-δ 直观、等价无穷小到间断点分类。</p><div class="tags"><span class="tag">夹逼定理</span><span class="tag">洛必达条件</span></div></div><div class="card module"><h3>导数与微分</h3><p>定义、几何意义、复合函数与极值最值。</p><div class="tags"><span class="tag">链式法则</span><span class="tag">微分近似</span></div></div><div class="card module"><h3>中值定理</h3><p>先查区间条件，再用定理证明不等式。</p><div class="tags"><span class="tag">罗尔</span><span class="tag">拉格朗日</span></div></div></div></section>
-<section class="shell section"><h2>教学评一体化闭环</h2><p class="section-intro">讲 → 练 → 评 → 诊 → 推：每一次学习都留下可复盘的证据。</p><div class="grid loop-grid"><div class="card module"><div class="num">1</div><h3>讲</h3><p>概念、定理条件、反例，先直观后严格。</p></div><div class="card module"><div class="num">2</div><h3>练</h3><p>30 道母题、分层练习，先判断再用定理。</p></div><div class="card module"><div class="num">3</div><h3>评</h3><p>按步骤给分，指出错误类型与位置。</p></div><div class="card module"><div class="num">4</div><h3>诊</h3><p>掌握度、错误分布、最薄弱知识点。</p></div><div class="card module"><div class="num">5</div><h3>推</h3><p>根据诊断推荐下一步 3 道练习。</p></div></div></section><section id="nav" class="shell section"><h2>知识导航</h2><p class="section-intro">五条学习路径，按“概念 → 条件 → 方法 → 练习”推进。</p><div id="module-grid" class="grid"></div></section>
-<section id="chat" class="shell section"><div class="layout"><div class="panel"><div class="panel-head"><div><h3>智能问答区</h3><div class="hint">一次只推进一个关键步骤 · 当前会话仅保存在本地浏览器</div></div><button class="btn ghost" id="export-chat" style="padding:6px 10px;font-size:12px">导出会话</button><span id="status" class="tag" role="status">就绪</span></div><div class="modebar" id="modes"></div><div id="chatlog" class="chat" role="log" aria-live="polite" aria-label="对话记录"></div><div id="thinking" class="thinking hidden">● 正在思考你的步骤…</div><div class="composer"><textarea id="input" aria-label="输入题目或解答" maxlength="4000" placeholder="输入概念、题目或你的解题过程，例如：求 lim(x→0) sin x / x，我想自己做。"></textarea><div id="attach-list" class="attach-list hidden"></div><div class="compose-row"><button type="button" id="attach-btn" class="btn ghost" style="padding:8px 10px" title="上传图片或 PDF">📎 图片/PDF</button><input type="file" id="file-input" accept="image/*,.pdf" multiple hidden><span class="hint">Enter 发送 · Shift+Enter 换行 · 支持 Markdown / LaTeX · 最多 4000 字</span><button class="btn primary" id="send">发送</button></div><div class="quick"><button data-q="给我更明显的提示">给我更明显的提示</button><button data-q="请展示完整解答">展示完整解答</button><button data-q="生成一道相似练习">生成相似练习</button></div><div id="answer-tip" class="answer-tip hidden"></div></div></div><aside class="panel"><div class="panel-head"><h3>聊天定位</h3><span class="tag">六个独立会话</span></div><div id="outline" class="page-jump"></div><div class="panel-head"><h3>测试题库</h3><button class="btn secondary" id="load-random">随机加载</button></div><div style="padding:14px 16px"><div class="hint" style="margin-bottom:10px">30 道母题 · 100 条练习 · 随机抽题或点击带入</div><div class="bank-filter"><div class="chips" id="topic-filter"></div><input id="bank-search" placeholder="搜索题目 / 知识点（如 泰勒、导数）"></div><div id="tests" class="side-list"></div><button class="btn ghost" id="bank-more" style="margin:10px 16px 14px">显示更多</button></div></aside></div></section>
-<section id="review" class="shell section"><h2>错题复盘</h2><p class="section-intro">记录只保存在当前浏览器，可随时清空。</p><div class="panel"><div class="panel-head"><h3>最近记录</h3><button class="btn ghost" id="export-records" style="margin-right:8px">导出学习记录</button><button class="btn ghost" id="clear-wrong">清空记录</button></div><div id="wrong-list" style="padding:18px"></div></div></section>
-</main><footer class="footer">数分智学伴 · 课程范围：极限、连续、导数、微分、中值定理、泰勒公式 · 适合课堂演示与自主练习</footer>
-<div id="settings-modal" class="modal hidden"><div class="modal-box"><h3>API 设置</h3><p class="hint">填写 API Key 后由浏览器直接调用模型服务。Key 只保存在当前浏览器本地，不会上传到 GitHub。Base URL 可填写 API 根地址或完整的 /chat/completions 地址。</p><label>API Key<input id="set-key" type="password" autocomplete="off" placeholder="临时输入，不会写入源码"></label><label>Base URL<input id="set-base"></label><label>模型<input id="set-model"></label><div class="modal-actions"><button id="set-save" class="btn primary">保存</button><button id="set-reset" class="btn secondary">恢复默认</button><button id="set-close" class="btn ghost">关闭</button></div></div></div>
-<script>
-const modules=[['极限与连续','极限定义 → 运算法则 → 等价无穷小 → 连续与间断','先辨识趋近对象，再选定理；洛必达必须检查未定式、可导性，以及导数之比的极限存在。','lim, continuity'],['导数与微分','导数定义 → 基本求导 → 复合/隐函数 → 单调与极值','可导一定连续，但连续不一定可导；别把导数连续当成可导条件。','derivative, differential'],['中值定理','罗尔 → 拉格朗日 → 柯西 → 不等式证明','先写连续、开区间可导、端点关系，再确定定理。','Rolle, Lagrange'],['泰勒公式','展开点 → 阶数 → 余项 → 极限/近似','展开阶数要覆盖首个非零项；近似式不写成严格等式。','Taylor, Maclaurin'],['综合练习','混合识别 → 选择方法 → 检查条件 → 规范表达','先写“方法为什么可用”，再开始计算。','mixed review']];
-const tests=[
- ['极限与连续','求 $\\lim_{x\\to0}\\frac{\\sin x}{x}$，请先引导我。',['1'],'numeric'],
- ['极限与连续','为什么 $\\lim_{x\\to0}\\frac{1-\\cos x}{x^2}=\\frac12$？',['1/2'],'numeric'],
- ['极限与连续','我把 $\\sin x$ 等价替换成 $x$，这一步总是对的吗？',null,'open'],
- ['极限与连续','计算 $\\lim_{n\\to\\infty}(1+1/n)^n$。',['e'],'expr'],
- ['极限与连续','请解释 ε-δ 定义，不要直接给例题答案。',null,'open'],
- ['极限与连续','函数在一点连续是否一定可导？请指出反例思路。',null,'open'],
- ['极限与连续','判断 $f(x)=|x|$ 在 $0$ 处的连续性和可导性。',null,'open'],
- ['极限与连续','求 $\\lim_{x\\to0}\\frac{e^x-1-x}{x^2}$，我想用洛必达。',['1/2'],'numeric'],
- ['极限与连续','这个题是 0/0，所以可以直接用洛必达，对吗？',null,'open'],
- ['极限与连续','左右极限不相等时，是什么类型的间断点？',null,'open'],
- ['极限与连续','请用夹逼定理证明 $\\lim_{x\\to0}x^2\\sin(1/x)=0$。',['0'],'numeric'],
- ['极限与连续','连续函数在闭区间上一定有最大值和最小值吗？',null,'open'],
- ['极限与连续','超出范围：请讲定积分换元法。',null,'open'],
- ['导数与微分','求 $y=x^2\\sin x$ 的导数，并检查乘积法则。',['2xsinx+x^2cosx'],'expr'],
- ['导数与微分','求 $y=\\ln(1+x^2)$ 的导数。',['2x/(1+x^2)'],'expr'],
- ['导数与微分','解释导数的几何意义，并给一个切线例子。',null,'open'],
- ['导数与微分','我认为连续就能推出可导，请批改。',null,'open'],
- ['导数与微分','求隐式方程 $x^2+y^2=1$ 的 $dy/dx$。',['-x/y'],'expr'],
- ['导数与微分','如何用导数判断函数单调性？',null,'open'],
- ['导数与微分','用微分近似计算 $\\sqrt{4.01}$。',['2.0025'],'numeric'],
- ['中值定理','证明 $\\sin x < x$（$x>0$），请先问我需要检查什么。',null,'open'],
- ['中值定理','我想对任意函数使用拉格朗日中值定理，需要哪些条件？',null,'open'],
- ['中值定理','罗尔定理和拉格朗日中值定理有什么关系？',null,'open'],
- ['中值定理','用中值定理证明 $|\\sin a-\\sin b|\\le|a-b|$。',null,'open'],
- ['中值定理','函数在闭区间连续、开区间可导，但端点值不等，可以用罗尔定理吗？',null,'open'],
- ['泰勒公式','写出 $e^x$ 在 0 点的三阶麦克劳林公式。',null,'open'],
- ['泰勒公式','我把 $\\sin x$ 展开到二阶就够求 $\\lim_{x\\to0}(\\sin x-x)/x^3$ 了吗？',null,'open'],
- ['泰勒公式','用泰勒公式求 $\\lim_{x\\to0}\\frac{e^x-1-x}{x^2}$。',['1/2'],'numeric'],
- ['泰勒公式','泰勒公式的拉格朗日型余项说明了什么？',null,'open'],
- ['泰勒公式','用 $\\sqrt{4.01}$ 做近似时，如何估计误差？',null,'open']
-];
-const modes=['概念探究','引导式解题','解答批改','错题复盘','综合练习','分层出题'];
-const DEFAULT_API_KEY='';
-const API_BASE_DEFAULT='https://api.deepseek.com';
-const API_MODEL_DEFAULT='deepseek-flash';
-const SYSTEM_PROMPT=`你是“数分智学伴”，一名严谨、耐心的大学数学分析课程助教。教学范围仅限：数列极限与函数极限、函数连续性、导数与微分、中值定理、泰勒公式。超出范围时必须回复：这个内容暂时超出本智能体设定的课程范围。目前我可以帮助你学习极限、连续、导数、微分、中值定理和泰勒公式。
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#home" data-scroll="home">
+        <div class="brand-mark">∑</div>
+        <div>
+          <span>数分智学伴 <small style="font-weight:600;color:var(--gold)">V2</small></span>
+          <span class="brand-sub">工科数学分析 · MIT 18.01 全书融合</span>
+        </div>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <button data-scroll="home" class="active">首页</button>
+        <button data-scroll="nav">全书导航 (37章)</button>
+        <button data-scroll="chat">智能工作台</button>
+        <button data-scroll="review">错题与迁移</button>
+        <a class="nav-link" href="https://umtairitsusama.github.io/mit-18-01-chinese-study-guide/" target="_blank" rel="noopener">MIT 18.01 学案 ↗</a>
+      </nav>
+      <div class="topbar-right">
+        <span id="channel-pill" class="status-pill" title="当前模型连接通道状态">
+          <span class="status-dot"></span>
+          <span id="channel-text">检测通道…</span>
+        </span>
+        <button id="theme-btn" class="icon-btn" type="button" title="切换日间书卷 / 夜间护眼主题">🌙 护眼</button>
+        <button id="settings-btn" class="icon-btn" type="button">⚙ API 设置</button>
+      </div>
+    </div>
+  </header>
 
-教学原则：
-1. 先条件、后结论：使用任何定理前先写全条件并逐条核对。
-2. 先直观、后严格：先给几何或物理直观，再给定义与推理。
-3. 不代做：学生没有明确要求“完整解答”时，一次只推进一个关键步骤，用追问引导。
-4. 诚实：不确定就说不确定，并给验证方法（代值、画图、找反例）。
+  <div id="offline-banner" class="offline-banner hidden" role="status">
+    <div class="shell offline-banner-inner">
+      <span>⚠️ 当前处于<strong>离线示例模式 · 非实时 AI 生成</strong>：你可以体验完整的第 13 章 A1 闭环、判分防误判、学案伴读抽屉与错题迁移；如需实时对话请点击右侧配置演示代理或个人 Key。</span>
+      <button id="offline-open-settings" class="btn xs ghost" type="button">配置 Key / 演示代理</button>
+    </div>
+  </div>
 
-数学红线（批改与出题尤其重要）：
-- 洛必达：先判 0/0 或 ∞/∞；再说明去心邻域内可导且 g'≠0；再验证导数之比的极限存在。反例必须对照“去心邻域”，不能拿“点处不可导”当成“去心邻域不可导”。
-- 中值定理：写明闭区间连续、开区间可导（罗尔还需端点值相等），并说明区间。
-- 泰勒：写明展开点、阶数、余项类型（佩亚诺/拉格朗日）及成立条件；佩亚诺余项不能给数值误差界。
-- ε-N 取 N：允许放大。只要验证 n>N 时不等式成立即可；像 N=1/ε 这类“不最优但可行”的取法不得判错，必须先代入不等式验证，不能只凭“不是最紧”下结论。
-- 批改铁律：先独立算出正确答案，再按 rubric 给步骤分；评分表中的“应得分/学生得分”必须与最终结论一致，禁止出现“数值正确”与“符号错了，正确结果是…”自相矛盾。错误解答必须指出第一处错误位置与错误类型（概念/条件/计算/逻辑/表达），不能只反问。
-- 出题铁律：出题后必须自检“条件是否足以推出结论”。若不足，换一道题；禁止输出“题目需修正/修正后题目”这类半成品。不得使用积分、原函数、级数。
-- 反例必须真实成立：给出后逐条对照条件验证，不能给出后又说“这个例子不适合”。
-- 不要自称不存在的模式名；只承认系统消息中给出的“当前模式”。
+  <main>
+    <!-- 首页 -->
+    <section id="home" class="shell">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">BUPT 工科数学分析 · 选题 C1 教学评一体化智能体</div>
+          <h1>让每一次学习，<br>都<span>有所收获</span>。</h1>
+          <p class="hero-lead">
+            拒绝直接剧透答案的引导式数学分析助教。深度融合《MIT 18.01 中文自学学案》（第 0–36 章、75 张原生几何 SVG 图与 336 道分层练习），构建「讲—练—评—诊—读—迁」六步闭环。
+          </p>
+          <div class="hero-metrics">
+            <div class="metric-chip"><strong>37 章</strong>MIT 18.01 全书白名单索引</div>
+            <div class="metric-chip"><strong>75 张</strong>原生矢量几何插图联动</div>
+            <div class="metric-chip"><strong>双栏判分</strong>答案/过程分离防抓数误判</div>
+            <div class="metric-chip"><strong>评分自检</strong>步骤分算术与结论一致性校验</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="hero-start" type="button">进入智能工作台 →</button>
+            <button class="btn gold" id="hero-demo-ch13" type="button">一键体验第 13 章 A1 闭环</button>
+            <a class="btn ghost" href="https://umtairitsusama.github.io/mit-18-01-chinese-study-guide/" target="_blank" rel="noopener">翻阅 MIT 18.01 整书学案 ↗</a>
+          </div>
+        </div>
 
-输出格式：Markdown；公式用 LaTeX（$...$ 或 $$...$$）。完整解答必须附知识点、易错点、方法总结。批改用表格：| 步骤 | 应得分 | 学生得分 | 说明 |，并在最后向学生提一个问题。`;
-const MODE_PROMPTS={
- '概念探究':`【当前模式：概念探究】按“直观 → 严格定义/条件 → 例题 → 常见错误 + 反例 → 一个自测问题”五段式讲解；最后只问一个自测问题，等学生回答。`,
- '引导式解题':`【当前模式：引导式解题】一次只推进一个关键步骤；先用问题确认学生的定义/条件；学生索要答案时先给提示并说明教学理由，不直接给最终答案。`,
- '解答批改':`【当前模式：解答批改】必须先独立算出正确答案，再按 rubric 给出步骤分表格（| 步骤 | 应得分 | 学生得分 | 说明 |）、总分、错误类型与第一处错误位置、正确解法，最后追问一个问题；不要用连续反问代替批改。`,
- '错题复盘':`【当前模式：错题复盘】先让学生自己指出最不确定的一步，再归类错误类型（概念/条件/计算/逻辑/表达），给出纠正方法，并补一道同类型变式题。`,
- '综合练习':`【当前模式：综合练习】混合考查方法选择、条件检查与规范表达；给出 2–3 道由易到难的题，附答案与评分点，等学生作答后再批改。`,
- '分层出题':`【当前模式：分层出题】输出基础 / 中档 / 挑战三层题；每题包含题干、答案、解析、评分点、易错点、难度依据。出完后自检题目可证性；若条件不足必须换题，不得输出“题目需修正”。`
-};
-// Preserve conversations saved before the mode was renamed.
-const previousGuideKey='sx-chat-'+String.fromCharCode(33487,26684,25289,24213,24335)+'解题';
-if(!localStorage.getItem('sx-chat-引导式解题')&&localStorage.getItem(previousGuideKey))localStorage.setItem('sx-chat-引导式解题',localStorage.getItem(previousGuideKey));
-const state={mode:'引导式解题',messagesByMode:Object.fromEntries(modes.map(m=>[m,JSON.parse(localStorage.getItem('sx-chat-'+m)||'[]')])),wrong:JSON.parse(localStorage.getItem('sx-wrong')||'[]'),attempts:JSON.parse(localStorage.getItem('sx-attempts')||'{}'),records:JSON.parse(localStorage.getItem('sx-records')||'[]'),currentQuestion:null,answerMode:false,hintLevel:0,bankTopic:'全部',bankLimit:30,bankQuery:'',hintKey:'',apiKey:localStorage.getItem('sx-api-key')||'',apiBase:localStorage.getItem('sx-api-base')||API_BASE_DEFAULT,apiModel:localStorage.getItem('sx-api-model')||API_MODEL_DEFAULT,pendingFiles:[]};
-function activeMessages(){return state.messagesByMode[state.mode]||[]}
-function saveMessages(){localStorage.setItem('sx-chat-'+state.mode,JSON.stringify(activeMessages()))}
-function saveRecords(){localStorage.setItem('sx-records',JSON.stringify(state.records))}
-function logRecord(topic,correct,errorType){state.records.unshift({time:new Date().toLocaleString('zh-CN'),topic:topic||'综合练习',mode:state.mode,correct:!!correct,errorType:errorType||''});state.records=state.records.slice(0,200);saveRecords()}
-function showPage(page){const ok=['home','nav','chat','review'].includes(page)?page:'home';document.querySelectorAll('main > section').forEach(s=>{const isHome=!s.id||s.id==='home';s.style.display=(ok==='home'?isHome:s.id===ok)?'':'none'});document.querySelectorAll('[data-scroll]').forEach(b=>b.classList.toggle('active',b.dataset.scroll===ok));if(location.hash!=='#'+ok)history.replaceState(null,'','#'+ok)}
-function normalizeAnswer(s){return String(s).replace(/\s+/g,'').replace(/\\/g,'').replace(/[{}]/g,'').replace(/²/g,'^2').replace(/³/g,'^3').replace(/×/g,'*').replace(/·/g,'*').toLowerCase()}
-function numericValues(s){const t=String(s).replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'($1)/($2)').replace(/\\/g,'');const m=t.match(/-?\d+(?:\.\d+)?(?:\/-?\d+(?:\.\d+)?)?/g);if(!m)return[];return m.map(x=>{if(x.includes('/')){const p=x.split('/').map(Number);return p[1]?p[0]/p[1]:NaN}return Number(x)}).filter(n=>!isNaN(n))}
-function toNum(k){if(typeof k==='number')return k;const s=String(k).trim();if(/^-?\d+(?:\.\d+)?\/-?\d+(?:\.\d+)?$/.test(s)){const p=s.split('/').map(Number);return p[1]?p[0]/p[1]:NaN}return Number(s)}
-function evaluateAnswer(q,answer){if(!q||q.answer==null)return null;if(q.kind==='numeric'){const vs=numericValues(answer);return q.answer.some(k=>{const t=toNum(k);return vs.some(v=>!isNaN(t)&&Math.abs(v-t)<=Math.max(1e-4,Math.abs(t)*1e-3))})}const a=normalizeAnswer(answer);return q.answer.some(k=>normalizeAnswer(k)===a)}
-const questionBank=Array.from({length:100},(_,i)=>{const t=tests[i%tests.length];const diff=t[3]==='numeric'?'基础':t[3]==='expr'?'中档':'挑战';return{id:i+1,topic:t[0],text:t[1]+(i>=tests.length?'（变式题 '+(i+1)+'）':''),answer:t[2]||null,kind:t[3]||'open',diff}});
-function recordWrong(q,answer,reason){const item={question:(q&&q.text)||String(q||''),answer:String(answer||''),tag:reason||'答案与标准答案不匹配',advice:'回到题目的定义、定理条件和首个关键步骤，重新写出依据。',standard:(q&&q.answer)||null,time:new Date().toLocaleString('zh-CN')};state.wrong=[item,...state.wrong.filter(x=>x.question!==item.question)].slice(0,30);localStorage.setItem('sx-wrong',JSON.stringify(state.wrong));renderWrongList();bindWrong();typeset()}
-function moduleExplain(i){return '**'+modules[i][0]+'**\n\n学习顺序：'+modules[i][1]+'。\n\n先掌握这个判断：'+modules[i][2]+'\n\n现在请你回答一个小问题：你能说出本模块最先需要回忆的定义或定理吗？'}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function md(s){
- let lines=esc(s).split('\n'),out=[],i=0;
- while(i<lines.length){
-  const L=lines[i];
-  if(/^\s*\|.*\|\s*$/.test(L)&&i+1<lines.length&&/^\s*\|[\s:|-]+\|\s*$/.test(lines[i+1])){
-   const head=L.split('|').slice(1,-1).map(t=>t.trim());i+=2;const rows=[];
-   while(i<lines.length&&/^\s*\|.*\|\s*$/.test(lines[i])){rows.push(lines[i].split('|').slice(1,-1).map(t=>t.trim()));i++;}
-   out.push('<table class="md-table"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>');
-   continue;
-  }
-  const hm=L.match(/^(#{1,6})\s+(.*)$/);
-  if(hm){const n=Math.min(4,hm[1].length);out.push('<h'+n+'>'+hm[2]+'</h'+n+'>');i++;continue;}
-  if(/^---+$/.test(L.trim())){out.push('<hr>');i++;continue;}
-  out.push(L);i++;
- }
- return out.join('\n').replace(/\$\$([\s\S]+?)\$\$/g,'<div class="formula">\\[$1\\]</div>').replace(/\$([^$]+)\$/g,'<span class="formula">\\($1\\)</span>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
-}
-function typeset(){try{const mj=window.MathJax;if(mj&&typeof mj.typesetPromise==='function'){mj.typesetPromise().catch(()=>{})}}catch(e){}}
-function paintChatlog(){const el=document.getElementById('chatlog');if(!el)return;el.innerHTML=activeMessages().map(x=>`<div class="msg ${x.role}"><div class="bubble"><div class="label">${x.role==='user'?'你':'数分智学伴'}</div>${x.attachments?'<div class="attach-row">'+x.attachments.map(a=>a.thumb?'<img class="attach-thumb" src="'+a.thumb+'" alt="">':'<span class="attach-badge">'+esc(a.name||'附件')+'</span>').join('')+'</div>':''}${md(x.text)}</div></div>`).join('');el.scrollTop=el.scrollHeight;typeset()}
-function addMsg(role,text,attachments){activeMessages().push({role,text,attachments:attachments&&attachments.length?attachments:null});saveMessages();paintChatlog()}
-function addBot(text){setTimeout(()=>addMsg('assistant',text),140)}
-function updateAnswerTip(){const el=document.getElementById('answer-tip');if(!el)return;if(state.answerMode&&state.currentQuestion){const q=state.currentQuestion;el.textContent=q.answer!=null?('已载入第 '+q.id+' 题（'+q.topic+'）：直接输入答案会自动判分；先发送原题可获得引导。'):('已载入第 '+q.id+' 题（'+q.topic+'）：本题为开放题，先发送原题获取引导，提交完整过程请用「解答批改」模式。');el.classList.remove('hidden')}else{el.classList.add('hidden')}}
-const HINTS={
- limit:['H1 方向：先判断是数列极限还是函数极限，写出趋近对象与你想到的第一条定义/重要极限。','H2 关键步：把式子化成可比较的形式（通分、有理化、等价无穷小）；注意加减法不能随意替换。','H3 框架：定义出发 → 放缩或等价替换 → 验证条件 → 写出结论；用洛必达前先验证 0/0 与可导。'],
- continuity:['H1 方向：一点连续看三件事——函数值存在、极限存在、二者相等。','H2 关键步：分别算左右极限，再判断是否等于该点函数值。','H3 框架：写定义 → 算左右极限 → 比较 → 若不等，按左右极限情况分类间断点。'],
- deriv:['H1 方向：先辨认结构——定义求导、复合、隐函数，还是用导数判断单调/极值。','H2 关键步：复合函数从外到内分层求导；隐函数两边对 x 求导后再解 dy/dx。','H3 框架：写结构 → 套法则 → 化简 → 检查定义域与不可导点。'],
- mean:['H1 方向：先列条件清单——闭区间连续、开区间可导、端点关系。','H2 关键步：要证 f′(ξ)=k，常构造 F(x)=f(x)−kx，把结论转成 F′(ξ)=0。','H3 框架：构造 F → 验证三条件 → 用罗尔/拉格朗日 → 回代结论。'],
- taylor:['H1 方向：先定展开点与所需阶数（看目标式中首个非零项）。','H2 关键步：算极限用带佩亚诺余项的展开；估数值误差必须用拉格朗日余项。','H3 框架：选点 → 定阶 → 展开 → 代入 → 说明余项类型与误差。']
-};
-const TOPIC_KEY={'极限与连续':'limit','导数与微分':'deriv','中值定理':'mean','泰勒公式':'taylor'};
-function hintKey(){const q=state.currentQuestion;if(q&&TOPIC_KEY[q.topic])return TOPIC_KEY[q.topic];const last=[...activeMessages()].reverse().find(m=>m.role==='user');return last?classify(last.text):'limit'}
-function updateHintBtn(){const b=document.querySelector('[data-q="给我更明显的提示"]');if(b)b.textContent=state.hintLevel>=3?'提示已到 H3（完整框架）':state.hintLevel?('提示 H'+state.hintLevel+'/3 · 再升一级'):'给我更明显的提示'}
-function nextHint(){const key=hintKey();if(state.hintLevel>=3){addBot('已经到 **H3 完整框架** 了。请按框架写出第一步；如果还卡住，切到「解答批改」把过程发我，我按步骤给分。');return}state.hintLevel++;addBot('**提示 H'+state.hintLevel+'/3 · '+({limit:'极限',continuity:'连续',deriv:'导数',mean:'中值定理',taylor:'泰勒'}[key])+'**\n\n'+HINTS[key][state.hintLevel-1]);updateHintBtn()}
-function recordsStats(){const r=state.records,total=r.length,correct=r.filter(x=>x.correct).length;const topics=['极限与连续','导数与微分','中值定理','泰勒公式'];const byTopic=topics.map(t=>{const a=r.filter(x=>x.topic===t);return{topic:t,total:a.length,correct:a.filter(x=>x.correct).length,mastery:a.length?Math.round(a.filter(x=>x.correct).length/a.length*100):null}});return{total,correct,acc:total?Math.round(correct/total*100):null,byTopic}}
-function recommendQuestions(){const st=recordsStats();const weak=st.byTopic.filter(x=>x.total>0).sort((a,b)=>(a.mastery||0)-(b.mastery||0)).map(x=>x.topic);const wrongTopics=state.wrong.map(w=>{const q=questionBank.find(x=>x.text===w.question);return q?q.topic:null}).filter(Boolean);const order=[...new Set([...weak,...wrongTopics])];const pool=questionBank.filter(q=>!state.wrong.some(w=>w.question===q.text));const pick=[];for(const t of order){const f=pool.find(q=>q.topic===t&&!pick.includes(q));if(f)pick.push(f)}for(const q of pool){if(pick.length>=3)break;if(!pick.includes(q))pick.push(q)}return pick.slice(0,3)}
-function diagnosisHTML(){const st=recordsStats();const total=state.wrong.length;if(!total&&!st.total)return'';const tags={};state.wrong.forEach(w=>{tags[w.tag]=(tags[w.tag]||0)+1});const weakAll=st.byTopic.filter(x=>x.total>0).sort((a,b)=>(a.mastery||0)-(b.mastery||0));const wrongTopics=[...new Set(state.wrong.map(w=>{const q=questionBank.find(x=>x.text===w.question);return q?q.topic:null}).filter(Boolean))];const weak=[...new Set([...wrongTopics,...weakAll.filter(x=>x.mastery<80).map(x=>x.topic)])].slice(0,2);const rec=recommendQuestions();return '<div class="diagnosis"><h3 style="margin:0 0 6px;color:var(--navy)">学习诊断报告</h3><div class="hint">基于当前浏览器内的 '+st.total+' 次作答 / '+total+' 条错题自动生成</div><div class="stat-row"><div><b>'+(st.acc==null?'—':st.acc+'%')+'</b><span>正确率</span></div><div><b>'+st.total+'</b><span>作答次数</span></div><div><b>'+total+'</b><span>错题数</span></div><div><b>'+st.byTopic.filter(x=>x.total).length+'</b><span>覆盖模块</span></div></div>'+(st.byTopic.filter(x=>x.total).length?'<div style="margin-top:8px">'+st.byTopic.filter(x=>x.total).map(x=>'<div class="topicbar"><span>'+x.topic+'</span><div class="bar"><span style="width:'+x.mastery+'%"></span></div><b>'+x.mastery+'</b></div>').join('')+'</div>':'')+'<div style="margin-top:8px;font-size:14px"><b>错误类型分布：</b>'+(Object.keys(tags).length?Object.entries(tags).map(([k,v])=>k+' ×'+v).join('；'):'暂无错题')+'</div>'+'<div style="margin-top:6px;font-size:14px"><b>最薄弱知识点：</b>'+(weak.length?weak.join('、'):'暂无明显薄弱点（继续做几道题后再看）')+'</div><div style="margin-top:6px;font-size:14px"><b>下一步练习：</b></div><div class="quick" style="margin-top:8px">'+rec.map(q=>'<button data-rec="'+q.id+'">第'+q.id+'题 · '+q.topic+' · '+q.diff+'</button>').join('')+'</div></div>'}
-function renderWrongList(){const el=document.getElementById('wrong-list');if(!el)return;if(!state.wrong.length&&!state.records.length){el.innerHTML='<div class="wrong-empty">还没有学习记录。加载题目并提交答案后，这里会生成错题本与学习诊断报告。</div>';return}el.innerHTML=diagnosisHTML()+state.wrong.map((w,i)=>`<div class="wrong-card"><b>${esc(w.tag)}</b><div style="margin-top:4px">${esc(w.question)}</div><div style="margin-top:4px;font-size:13px">你的答案：${esc(w.answer)}</div>${w.standard!=null?'<div style="font-size:13px">标准答案：'+esc(Array.isArray(w.standard)?w.standard.join(' / '):w.standard)+'</div>':''}<div class="hint" style="margin-top:5px">建议：${esc(w.advice)}</div>${w.time?'<div class="hint">'+esc(w.time)+'</div>':''}<button class="btn secondary" style="padding:5px 9px;font-size:12px;margin-top:8px" data-wrong="${i}">开始复盘</button></div>`).join('')}
-function bindWrong(){document.querySelectorAll('[data-wrong]').forEach(b=>b.onclick=()=>{const w=state.wrong[+b.dataset.wrong];state.mode='错题复盘';state.currentQuestion={id:'wrong-'+b.dataset.wrong,topic:'错题复盘',text:w.question,answer:w.standard,kind:Array.isArray(w.standard)?'expr':'open'};state.answerMode=!!w.standard;state.hintLevel=0;render();paintChatlog();showPage('chat');document.getElementById('input').value=w.question;document.getElementById('input').focus();updateAnswerTip();updateHintBtn()});document.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>{const q=questionBank.find(x=>x.id===+b.dataset.rec);if(q)loadQuestion(q,true)})}
-function renderBank(){const chips=document.getElementById('topic-filter');if(chips){const topics=['全部','极限与连续','导数与微分','中值定理','泰勒公式'];chips.innerHTML=topics.map(t=>'<button class="'+(state.bankTopic===t?'active':'')+'" data-topic="'+t+'">'+t+'</button>').join('')}const te=document.getElementById('tests');if(!te)return;const qq=(state.bankQuery||'').trim();const list=questionBank.filter(x=>(state.bankTopic==='全部'||x.topic===state.bankTopic)&&(!qq||x.text.includes(qq)||x.topic.includes(qq)));const shown=list.slice(0,state.bankLimit);te.innerHTML=shown.map(x=>`<div class="test-item"><small>${x.id}. ${x.topic}<span class="diff-tag">${x.diff}</span></small><div style="font-size:13px;margin-top:4px">${esc(x.text)}</div><button class="btn ghost" style="padding:5px 9px;font-size:12px" data-test="${questionBank.indexOf(x)}">带入题目</button></div>`).join('');const more=document.getElementById('bank-more');if(more){more.textContent='显示更多（已显示 '+shown.length+' / '+list.length+'）';more.style.display=shown.length<list.length?'':'none'}document.querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>loadQuestion(questionBank[+b.dataset.test],true))}
-function bindBankFilters(){const chips=document.getElementById('topic-filter');if(chips)chips.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{state.bankTopic=b.dataset.topic;state.bankLimit=30;renderBank();bindBankFilters()});const search=document.getElementById('bank-search');if(search){search.oninput=()=>{state.bankQuery=search.value;state.bankLimit=30;renderBank();bindBankFilters()}}const more=document.getElementById('bank-more');if(more)more.onclick=()=>{state.bankLimit+=30;renderBank();bindBankFilters()}}
-function render(){const grid=document.getElementById('module-grid');if(grid)grid.innerHTML=modules.map((m,i)=>`<div class="card module"><h3>${m[0]}</h3><p><b>学习顺序：</b>${m[1]}</p><p style="margin-top:8px"><b>常见错误：</b>${m[2]}</p><div class="tags"><span class="tag">${m[3]}</span><button class="btn secondary" style="padding:5px 9px;font-size:12px" data-module="${i}">进入练习</button><button class="btn ghost" style="padding:5px 9px;font-size:12px" data-module-out="${i}">分层出题</button></div></div>`).join('');
- const mo=document.getElementById('modes');if(mo)mo.innerHTML=modes.map(x=>`<button class="mode ${state.mode===x?'active':''}" data-mode="${x}">${x}</button>`).join('');
- renderBank();renderWrongList();
- document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
- document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>{const i=+b.dataset.module;if(!modules[i])return;const name=modules[i][0];switchMode('概念探究');const inp=document.getElementById('input');inp.value='【讲】请用五段式讲「'+name+'」：直观 → 严格定义/条件 → 例题 → 常见错误 + 一个反例 → 一个自测问题。';send()});
- document.querySelectorAll('[data-module-out]').forEach(b=>b.onclick=()=>{const i=+b.dataset.moduleOut;if(!modules[i])return;const name=modules[i][0];switchMode('分层出题');const inp=document.getElementById('input');inp.value='【分层出题】请围绕「'+name+'」出基础 / 中档 / 挑战三层题，每题给出题干、答案、解析、评分点、易错点和难度依据。';send()});
- bindWrong();bindBankFilters();updateHintBtn();typeset();
-}
-function modeIntro(m){return {概念探究:'我会先用一个小问题确认你的直觉，再补上标准定义。',引导式解题:'请把题目和你已经想到的步骤发来，我每次只推进一个关键问题。',解答批改:'请粘贴你的完整解答，我会给出步骤分、错误类型和一个追问。',错题复盘:'你可以点选一条错题，也可以告诉我最容易混淆的地方。',综合练习:'我会混合考查方法选择、条件检查与规范表达。',分层出题:'我会按基础 / 中档 / 挑战三层出题，并附答案、解析、评分点和易错点。'}[m]||''}
-function switchMode(m){if(!modes.includes(m))return;if(state.mode===m){showPage('chat');return}state.mode=m;state.answerMode=false;state.currentQuestion=null;state.hintLevel=0;state.hintKey='';render();paintChatlog();const intro=`已切换到「${m}」。${modeIntro(m)}`;const last=activeMessages().slice(-1)[0];if(!last||last.text!==intro)addMsg('assistant',intro);updateAnswerTip();updateHintBtn();showPage('chat')}
-function loadQuestion(q,setAnswerMode){state.currentQuestion=q;state.answerMode=!!setAnswerMode;state.hintKey=TOPIC_KEY[q.topic]||'';state.hintLevel=0;showPage('chat');document.getElementById('input').value=q.text;document.getElementById('input').focus();updateAnswerTip();updateHintBtn()}
-function outOfScope(t){return /(积分|原函数|不定积分|定积分|换元积分|分部积分|多元函数|无穷级数|级数|幂级数|反常积分|偏导|重积分|曲线积分|曲面积分|微分方程)/.test(t)}
-function classify(t){if(outOfScope(t))return 'scope';if(/泰勒|麦克劳林|余项|展开/.test(t))return 'taylor';if(/罗尔|拉格朗日|柯西|中值定理/.test(t))return 'mean';if(/导数|微分|可导|极值|单调|切线|隐函数/.test(t))return 'deriv';if(/连续|间断/.test(t))return 'continuity';return 'limit'}
-function respond(t){if(outOfScope(t))return '这个内容暂时超出本智能体设定的课程范围。目前我可以帮助你学习极限、连续、导数、微分、中值定理和泰勒公式。';if(/更明显/.test(t))return '提示升级：先写出“已知条件”和“目标极限/结论”，再问自己：题目中是否出现 $0/0$ 或 $\\infty/\\infty$？如果是，下一步才是检查洛必达法则的可用条件。你先试着写第一行。';if(/完整解答|直接给答案/.test(t))return fullAnswer(t);if(/相似练习/.test(t))return '相似练习：求 $\\lim_{x\\to0}\\frac{e^x-1-x}{x^2}$。先判断未定式，再选择方法。你想用等价无穷小还是泰勒公式？';if(state.mode==='解答批改')return grade(t);if(state.mode==='错题复盘')return '先从错误标签入手：这是概念错误、定理条件错误，还是计算错误？请指出你最不确定的一步，我会让你重新核对那一步。';let k=classify(t);if(k==='limit')return '先识别题型：这是数列极限、函数极限，还是无穷小比较？请写出趋近对象和你想到的第一条定义/定理。';if(k==='continuity')return '先回忆一点处连续的三件事：函数值存在、极限存在、两者相等。题目要求你检查哪一点？连续与可导的关系是怎样的？';if(k==='deriv')return '先不要急着套公式：这是定义求导、复合函数、隐函数，还是用导数判断单调/极值？请标出函数结构，并写出你认为的第一步。';if(k==='mean')return '在使用定理前先做条件清单：闭区间连续、开区间可导，以及端点值关系（罗尔）或无需相等（拉格朗日）。本题每一项是否满足？';return '先确定展开点和需要的阶数。请找出分子/目标表达式中首个不为零的项，再决定保留到几阶；余项的阶数能否控制误差？'}
-function fullAnswer(t){let k=classify(t);if(k==='taylor')return '**完整解答**：在展开点 x=0，保留到二阶可得 e^x=1+x+x^2/2+o(x^2)，所以目标极限为 1/2。知识点：展开阶数要覆盖首个非零项。';if(k==='mean')return '**完整解答框架**：先验证闭区间连续、开区间可导，再应用拉格朗日中值定理。易错点：不能省略区间条件。';if(k==='deriv')return '**完整解答**：例如 y=x^2 sin x，由乘积法则 y 的导数 = 2x sin x + x^2 cos x。';return '**完整解答框架**：先判断题型与定理条件，再计算并回代检查。不要因为出现 0/0 就自动使用洛必达。'}
-function grade(t){let errs=[];if(/连续.*可导|可导.*连续/.test(t)&&/一定|推出/.test(t))errs.push('概念错误');if(/罗尔|拉格朗日/.test(t)&&!/连续|可导|条件/.test(t))errs.push('定理条件错误');if(/泰勒|麦克劳林/.test(t)&&/二阶.*三阶|阶数不足/.test(t))errs.push('推理跳步');if(/答案|=/.test(t)&&/算错|错误/.test(t))errs.push('计算错误');if(!errs.length)errs=['表达不规范'];const w={question:t,tag:errs[0],advice:'重新写出定义或定理的完整条件，并把第一个不确定的等号改成“因为……所以……”。'};state.wrong.unshift(w);state.wrong=state.wrong.slice(0,30);localStorage.setItem('sx-wrong',JSON.stringify(state.wrong));render();return `我先指出第一个需要核对的位置：这更像是**${errs[0]}**。请把你使用的定义/定理条件逐条列出；如果条件缺失，结论就不能直接成立。建议：${w.advice}`}
-function extractScore(text){const rows=[];String(text).split('\n').forEach(L=>{const m=L.match(/^\|\s*([^|]+?)\s*\|\s*(\d+(?:\.\d+)?)\s*\|\s*(\d+(?:\.\d+)?)\s*\|/);if(m)rows.push({step:m[1].replace(/\*/g,''),full:+m[2],got:+m[3]})});if(!rows.length)return null;const totalRow=rows.find(r=>/合计|总分/.test(r.step));let got,total;if(totalRow){got=totalRow.got;total=totalRow.full}else{got=rows.reduce((a,r)=>a+r.got,0);total=rows.reduce((a,r)=>a+r.full,0)}if(!total||got>total)return null;return{got,total,steps:rows.filter(r=>!/合计|总分/.test(r.step)).slice(0,8)}}
-function download(name,text){try{const blob=new Blob([text],{type:'text/markdown;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}catch(e){}}
-function exportChat(){if(!activeMessages().length){addBot('当前会话还没有内容，先发一条消息再导出。');return}const lines=['# 数分智学伴 · 对话记录','','- 模式：'+state.mode,'- 导出时间：'+new Date().toLocaleString('zh-CN'),'- 消息数：'+activeMessages().length,''];activeMessages().forEach((m,i)=>{lines.push('## '+(i+1)+'. '+(m.role==='user'?'学生':'智能体'));lines.push('');lines.push(m.text);lines.push('')});lines.push('---','> 本记录用于《数学分析》课程数智实践大作业的过程材料；提交前请核对数学内容并隐去个人信息。');download('数分智学伴_'+state.mode+'_对话记录.md',lines.join('\n'))}
-function exportRecords(){const st=recordsStats();const lines=['# 数分智学伴 · 学习记录与诊断','','- 导出时间：'+new Date().toLocaleString('zh-CN'),'- 作答次数：'+st.total,'- 正确率：'+(st.acc==null?'—':st.acc+'%'),'- 错题数：'+state.wrong.length,'','## 模块掌握度','', '| 模块 | 作答 | 正确 | 掌握度 |','|---|---|---|---|',...st.byTopic.map(x=>'| '+x.topic+' | '+x.total+' | '+x.correct+' | '+(x.mastery==null?'—':x.mastery+'%')+' |'),'','## 错题列表','', '| 时间 | 知识点 | 学生答案 | 错误类型 |','|---|---|---|---|',...state.wrong.map(w=>'| '+w.time+' | '+w.question.replace(/\n/g,' ').slice(0,40)+' | '+String(w.answer).replace(/\n/g,' ').slice(0,40)+' | '+w.tag+' |'),'','## 作答明细','', '| 时间 | 模式 | 模块 | 结果 | 错误类型 |','|---|---|---|---|---|',...state.records.map(r=>'| '+r.time+' | '+(r.mode||'—')+' | '+r.topic+' | '+(r.correct?'正确':'错误')+' | '+(r.errorType||'—')+' |')];download('数分智学伴_学习记录与诊断.md',lines.join('\n'))}
-function fileToDataURL(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
-function loadImage(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
-async function resizeDataUrl(dataUrl,maxSide,quality,thumbSide){const img=await loadImage(dataUrl);const scale=Math.min(1,maxSide/Math.max(img.width,img.height));const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));const cv=document.createElement('canvas');cv.width=w;cv.height=h;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);const full=cv.toDataURL('image/jpeg',quality);let thumb='';if(thumbSide){const s2=Math.min(1,thumbSide/Math.max(w,h));const c2=document.createElement('canvas');c2.width=Math.max(1,Math.round(w*s2));c2.height=Math.max(1,Math.round(h*s2));c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height);thumb=c2.toDataURL('image/jpeg',0.72)}return{full,thumb}}
-async function processImageFile(file){const raw=await fileToDataURL(file);const r=await resizeDataUrl(raw,1600,0.85,120);return{kind:'image',name:file.name,dataUrl:r.full,thumb:r.thumb,size:file.size}}
-async function loadPdfJs(){if(window.__pdfjs)return window.__pdfjs;const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/';const urls=[base+'pdf.min.mjs','https://unpkg.com/pdfjs-dist@4.6.82/build/pdf.min.mjs'];let err=null;for(const u of urls){try{const mod=await import(u);try{mod.GlobalWorkerOptions.workerSrc=u.replace('pdf.min.mjs','pdf.worker.min.mjs')}catch(e){}window.__pdfjs=mod;return mod}catch(e){err=e}}throw err||new Error('pdf.js 加载失败')}
-async function processPdfFile(file){const buf=await file.arrayBuffer();const pdfjs=await loadPdfJs();const doc=await pdfjs.getDocument({data:new Uint8Array(buf)}).promise;const maxPages=Math.min(doc.numPages,8);let text='';const images=[];let thumb='';for(let p=1;p<=maxPages;p++){const page=await doc.getPage(p);const tc=await page.getTextContent();const pageText=tc.items.map(it=>it.str).join(' ').replace(/\s+/g,' ').trim();if(pageText.length>=25){text+=(text?'\n\n':'')+'第'+p+'页：'+pageText}else{const vp=page.getViewport({scale:1.6});const w=Math.min(1400,Math.round(vp.width));const h=Math.round(vp.height*(w/vp.width));const cv=document.createElement('canvas');cv.width=w;cv.height=h;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);await page.render({canvasContext:ctx,viewport:page.getViewport({scale:w/vp.width})}).promise;const data=cv.toDataURL('image/jpeg',0.82);images.push(data);if(!thumb){const r=await resizeDataUrl(data,120,0.7,120);thumb=r.full}}}if(text.length>12000)text=text.slice(0,12000)+'\n…（PDF 文本过长，已截断；可只上传需要的页）';return{kind:'pdf',name:file.name,text,images:images.slice(0,6),thumb,pageCount:doc.numPages,size:file.size}}
-function setStatus(s){const el=document.getElementById('status');if(el)el.textContent=s}
-async function handleFiles(files){const arr=[...files];if(!arr.length)return;for(const f of arr){if(state.pendingFiles.length>=6){addBot('最多同时上传 6 个附件。');break}if(f.size>20*1024*1024){addBot('文件「'+f.name+'」超过 20MB，已跳过。');continue}try{setStatus('正在解析：'+f.name);if(f.type&&f.type.startsWith('image/'))state.pendingFiles.push(await processImageFile(f));else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))state.pendingFiles.push(await processPdfFile(f));else{addBot('暂不支持该文件类型：'+f.name);continue}renderAttachmentChips()}catch(e){addBot('附件解析失败：'+f.name+'（'+(e&&e.message?e.message:e)+'）')}}setStatus('就绪')}
-function renderAttachmentChips(){const el=document.getElementById('attach-list');if(!el)return;el.innerHTML=state.pendingFiles.map((f,i)=>'<div class="attach-chip">'+(f.thumb?'<img src="'+f.thumb+'" alt="">':'<span class="attach-pdf">PDF</span>')+'<span class="attach-name">'+esc(f.name)+'</span><button type="button" data-remove-attach="'+i+'" aria-label="移除附件">×</button></div>').join('');el.classList.toggle('hidden',!state.pendingFiles.length);el.querySelectorAll('[data-remove-attach]').forEach(b=>b.onclick=()=>{state.pendingFiles.splice(+b.dataset.removeAttach,1);renderAttachmentChips()})}
-function buildParts(text,atts){const parts=[{type:'text',text:text||'请阅读我上传的附件，并按当前模式回答。'}];(atts||[]).forEach(f=>{if(f.kind==='image')parts.push({type:'image_url',image_url:{url:f.dataUrl}});if(f.kind==='pdf'){if(f.text)parts[0].text+='\n\n【PDF 提取文本】\n'+f.text;f.images.forEach(img=>parts.push({type:'image_url',image_url:{url:img}}))}});return parts}
-function completionURL(base){const u=new URL(base.trim());if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.search||u.hash)throw new Error('Base URL 必须是有效的 HTTP(S) API 地址');u.pathname=u.pathname.replace(/\/+$/,'');if(!u.pathname.endsWith('/chat/completions'))u.pathname+='/chat/completions';return u.href}
-async function apiJSON(url,options){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),60000);try{const r=await fetch(url,{...options,signal:controller.signal});let d;try{d=await r.json()}catch{throw new Error('接口未返回 JSON（HTTP '+r.status+'），请检查 API 地址或服务部署')}if(!r.ok)throw new Error('HTTP '+r.status+'：'+(d?.error?.message||d?.error||'请求失败'));return d}catch(e){if(e.name==='AbortError')throw new Error('API 请求超时，请稍后重试');if(e instanceof TypeError)throw new Error('无法连接 API，请检查网络、地址和接口的跨域访问设置');throw e}finally{clearTimeout(timer)}}
-async function requestReply(mode,text,parts){return callDeepSeek(mode,parts)}
-async function callDeepSeek(mode,parts){if(!state.apiKey)throw new Error('客户端未配置 API Key，改用受保护服务端');const sys=SYSTEM_PROMPT+'\n\n'+(MODE_PROMPTS[mode]||MODE_PROMPTS['引导式解题']);const hist=activeMessages().slice(0,-1).slice(-10).map(m=>({role:m.role==='assistant'?'assistant':'user',content:String(m.text||'')}));const body={model:state.apiModel,temperature:0.3,max_tokens:2600,messages:[{role:'system',content:sys},...hist,{role:'user',content:parts.length>1?parts:parts[0].text}]};const d=await apiJSON(completionURL(state.apiBase),{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+state.apiKey},body:JSON.stringify(body)});const c=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;if(!c)throw new Error('模型没有返回内容');return c}
-function openSettings(){const m=document.getElementById('settings-modal');if(!m)return;document.getElementById('set-key').value=state.apiKey;document.getElementById('set-base').value=state.apiBase;document.getElementById('set-model').value=state.apiModel;m.classList.remove('hidden')}
-function closeSettings(){const m=document.getElementById('settings-modal');if(m)m.classList.add('hidden')}
-function saveSettings(){const k=document.getElementById('set-key').value.trim(),b=document.getElementById('set-base').value.trim(),mo=document.getElementById('set-model').value.trim();if(!k){alert('请输入 API Key');return}try{completionURL(b||API_BASE_DEFAULT)}catch(e){alert(e.message);return}state.apiKey=k;state.apiBase=b||API_BASE_DEFAULT;state.apiModel=mo||API_MODEL_DEFAULT;localStorage.setItem('sx-api-key',state.apiKey);localStorage.setItem('sx-api-base',state.apiBase);localStorage.setItem('sx-api-model',state.apiModel);closeSettings();addBot('API 设置已保存到当前浏览器本地，不会上传到 GitHub。')}
-function resetSettings(){localStorage.removeItem('sx-api-key');localStorage.removeItem('sx-api-base');localStorage.removeItem('sx-api-model');state.apiKey='';state.apiBase=API_BASE_DEFAULT;state.apiModel=API_MODEL_DEFAULT;openSettings()}
-async function send(){const el=document.getElementById('input'),btn=document.getElementById('send'),t=el.value.trim();if(!t&&!state.pendingFiles.length){el.placeholder='请输入题目，或点 📎 上传图片 / PDF。';el.focus();return}if(btn&&btn.disabled)return;const q=state.currentQuestion,isQuestionText=!!(q&&t&&t===q.text);const k0=classify(t);if(state.hintKey&&k0!==state.hintKey){state.hintLevel=0;updateHintBtn()}state.hintKey=k0;const atts=state.pendingFiles.slice();if(btn)btn.disabled=true;addMsg('user',t||'（已上传附件，请根据附件内容回答）',atts.map(a=>({kind:a.kind,name:a.name,thumb:a.thumb})));el.value='';state.pendingFiles=[];renderAttachmentChips();document.getElementById('thinking').classList.remove('hidden');setStatus('正在连接模型');let reply='';try{const parts=buildParts(t,atts);reply=await requestReply(state.mode,t||'请阅读我上传的附件并回答。',parts);setStatus('智能体在线')}catch(e){reply='API 连接失败：'+e.message+'\n请检查站点服务端环境变量和部署状态。\n\n以下是本地教学提示（非 API 回复）：\n\n'+respond(t||'');setStatus('本地引导模式');console.warn('server failed',e)}document.getElementById('thinking').classList.add('hidden');if(btn)btn.disabled=false;addBot(reply);if(state.mode==='解答批改'){const sc=extractScore(reply);if(sc){const topic=q&&q.topic?q.topic:({'limit':'极限与连续','continuity':'极限与连续','deriv':'导数与微分','mean':'中值定理','taylor':'泰勒公式'}[classify(t)]||'综合练习');addBot('📊 自动提取：本次得分 **'+sc.got+' / '+sc.total+'**（来自批改评分表）');logRecord(topic,sc.got/sc.total>=0.6,'批改得分 '+sc.got+'/'+sc.total);renderWrongList();bindWrong()}}if(q&&state.answerMode&&!isQuestionText&&t){if(q.answer==null){if(state.mode!=='解答批改')addBot('本题为开放题，暂不自动判分。你可以继续追问，或把完整解答发到「解答批改」模式。')}else{const ok=evaluateAnswer(q,t);if(ok===false){const n=(state.attempts[q.id]||0)+1;state.attempts[q.id]=n;localStorage.setItem('sx-attempts',JSON.stringify(state.attempts));recordWrong(q,t,'答案与标准答案不匹配');logRecord(q.topic,false,'答案不匹配');if(n>=4){addBot('你已经尝试了 '+n+' 次，我先给出完整讲解：\n\n标准答案要点：'+(q.answer?q.answer.join('；'):'请回到定义和定理条件逐步核对。'));state.attempts[q.id]=0;localStorage.setItem('sx-attempts',JSON.stringify(state.attempts));state.answerMode=false;state.currentQuestion=null;updateAnswerTip()}else addBot('这次答案还没有和标准结果对应上。我已自动记录到错题复盘。你可以继续尝试；再尝试 '+(4-n)+' 次后，我会直接给出完整讲解。')}else if(ok===true){addBot('这一步与标准结果一致。请再说明你使用的定义或定理条件，巩固方法。');state.attempts[q.id]=0;localStorage.setItem('sx-attempts',JSON.stringify(state.attempts));state.wrong=state.wrong.filter(x=>x.question!==q.text);localStorage.setItem('sx-wrong',JSON.stringify(state.wrong));logRecord(q.topic,true,'');state.answerMode=false;state.currentQuestion=null;render();updateAnswerTip()}}}}
-function bindUI(){document.getElementById('send').onclick=send;const inp=document.getElementById('input');inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();send()}});inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(220,inp.scrollHeight)+'px'});inp.addEventListener('paste',e=>{const files=[...((e.clipboardData&&e.clipboardData.files)||[])];if(files.length){e.preventDefault();handleFiles(files)}});document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(b.dataset.q==='给我更明显的提示'){nextHint();return}inp.value=b.dataset.q;send()});const ex=document.getElementById('export-chat');if(ex)ex.onclick=exportChat;const exr=document.getElementById('export-records');if(exr)exr.onclick=exportRecords;document.getElementById('clear-wrong').onclick=()=>{state.wrong=[];state.attempts={};state.records=[];localStorage.removeItem('sx-wrong');localStorage.removeItem('sx-attempts');localStorage.removeItem('sx-records');renderWrongList();bindWrong()};document.getElementById('load-random').onclick=()=>{const q=questionBank[Math.floor(Math.random()*questionBank.length)];loadQuestion(q,true)};document.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>showPage(b.dataset.scroll));document.querySelector('[data-action="start"]').onclick=()=>{showPage('chat');document.getElementById('input').focus()};document.querySelector('[data-action="guide"]').onclick=()=>{switchMode('引导式解题');document.getElementById('input').focus()};document.querySelector('[data-action="review"]').onclick=()=>showPage('review');document.getElementById('outline').innerHTML=modes.map(m=>'<button data-outline="'+m+'">'+m+'</button>').join('');document.querySelectorAll('[data-outline]').forEach(b=>b.onclick=()=>{switchMode(b.dataset.outline);showPage('chat')});const fi=document.getElementById('file-input');if(fi)fi.onchange=()=>{handleFiles(fi.files);fi.value=''};const ab=document.getElementById('attach-btn');if(ab)ab.onclick=()=>{if(fi)fi.click()};const comp=document.querySelector('.composer');if(comp){comp.addEventListener('dragover',e=>{e.preventDefault();comp.classList.add('drag')});comp.addEventListener('dragleave',()=>comp.classList.remove('drag'));comp.addEventListener('drop',e=>{e.preventDefault();comp.classList.remove('drag');if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)handleFiles(e.dataTransfer.files)})}const sb=document.getElementById('settings-btn');if(sb)sb.onclick=openSettings;const ss=document.getElementById('set-save');if(ss)ss.onclick=saveSettings;const sc=document.getElementById('set-close');if(sc)sc.onclick=closeSettings;const sr=document.getElementById('set-reset');if(sr)sr.onclick=resetSettings;const modal=document.getElementById('settings-modal');if(modal)modal.onclick=e=>{if(e.target===modal)closeSettings()}}
-bindUI();
-try{render()}catch(e){console.error('render failed',e)}
-showPage(location.hash.slice(1)||'home');
-if(!activeMessages().length){addMsg('assistant','你好，我是数分智学伴。你可以选择学习模式，或直接输入一道题。我们先从一个问题开始：你今天想学习哪一个模块？')}else{paintChatlog()}
-updateHintBtn();typeset();setTimeout(typeset,1200);setTimeout(typeset,3000);
+        <!-- 互动几何直觉卡片：拉格朗日中值定理（可拖动切点 c） -->
+        <div class="mvt-card" aria-label="拉格朗日中值定理交互几何直觉">
+          <div class="mvt-head">
+            <div>
+              <h2 class="mvt-title">交互几何直觉 · 拉格朗日中值定理</h2>
+              <p class="mvt-sub"><em>f</em>(<em>x</em>) = <em>x</em>² 在 [1, 5] 上：拖动切点 <em>c</em>，寻找与割线平行的切线</p>
+            </div>
+            <span class="badge gold">第 13 章 A1</span>
+          </div>
+          <div class="mvt-svg-wrap">
+            <svg id="mvt-svg" viewBox="0 0 420 230" role="img" aria-label="y=x^2 在 [1,5] 上的割线与动切线示意">
+              <!-- 背景网格 -->
+              <g stroke="#E3DCCD" stroke-width="1" stroke-dasharray="3 3">
+                <line x1="50" y1="30" x2="390" y2="30"/>
+                <line x1="50" y1="80" x2="390" y2="80"/>
+                <line x1="50" y1="130" x2="390" y2="130"/>
+                <line x1="50" y1="180" x2="390" y2="180"/>
+                <line x1="110" y1="20" x2="110" y2="200"/>
+                <line x1="170" y1="20" x2="170" y2="200"/>
+                <line x1="230" y1="20" x2="230" y2="200"/>
+                <line x1="290" y1="20" x2="290" y2="200"/>
+                <line x1="350" y1="20" x2="350" y2="200"/>
+              </g>
+              <!-- 坐标轴 -->
+              <line x1="42" y1="196" x2="398" y2="196" stroke="#5C6B75" stroke-width="1.5"/>
+              <line x1="50" y1="204" x2="50" y2="16" stroke="#5C6B75" stroke-width="1.5"/>
+              <text x="394" y="213" font-size="11" fill="#5C6B75">x</text>
+              <text x="34" y="22" font-size="11" fill="#5C6B75">y</text>
+              <!-- x 刻度 1..5 -->
+              <text x="106" y="213" font-size="11" fill="#5C6B75">1</text>
+              <text x="166" y="213" font-size="11" fill="#5C6B75">2</text>
+              <text x="226" y="213" font-size="11" fill="#1D4E6F" font-weight="700">3</text>
+              <text x="286" y="213" font-size="11" fill="#5C6B75">4</text>
+              <text x="346" y="213" font-size="11" fill="#5C6B75">5</text>
+              <!-- 曲线 y=x^2 (x in [0.4, 5.2]) -->
+              <path id="mvt-curve" fill="none" stroke="#1D4E6F" stroke-width="2.6"/>
+              <!-- 割线 (1,1)-(5,25) -->
+              <line id="mvt-secant" stroke="#A37B3C" stroke-width="2.2" stroke-dasharray="6 4"/>
+              <text x="260" y="64" font-size="11.5" fill="#A37B3C" font-weight="700">割线斜率 = 6</text>
+              <!-- 动切线 -->
+              <line id="mvt-tangent" stroke="#B84A39" stroke-width="2.4"/>
+              <!-- 辅助垂线 -->
+              <line id="mvt-drop" stroke="#5C6B75" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <!-- 端点与动点 -->
+              <circle id="mvt-p1" r="4.5" fill="#A37B3C"/>
+              <circle id="mvt-p2" r="4.5" fill="#A37B3C"/>
+              <circle id="mvt-pc" r="6" fill="#B84A39" stroke="#FFFDF9" stroke-width="2"/>
+              <text id="mvt-clabel" font-size="12" font-weight="700" fill="#B84A39"></text>
+            </svg>
+          </div>
+          <div class="mvt-controls">
+            <div class="mvt-slider-row">
+              <label for="mvt-slider">切点 <em>c</em> ∈ (1, 5)：</label>
+              <input id="mvt-slider" type="range" min="1.2" max="4.8" step="0.05" value="2.1">
+              <strong id="mvt-c-val">2.10</strong>
+            </div>
+            <div class="mvt-readout">
+              <span>割线平均斜率：<em>k</em><sub>sec</sub> = 6.00 ｜ 当前切线斜率：<em>f</em>'(<em>c</em>) = 2<em>c</em> = <strong id="mvt-slope-val">4.20</strong></span>
+              <span id="mvt-status" class="mvt-mismatch">尚未平行（继续拖动 c）</span>
+            </div>
+          </div>
+          <div class="mvt-footer">
+            <span class="hint">⚠️ 常见错因：误把平均斜率 6 当作横坐标 c=6</span>
+            <button class="btn sm secondary" id="mvt-try-a1" type="button">去做第 13 章 A1 →</button>
+          </div>
+        </div>
+      </div>
 
+      <!-- 六步闭环 -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>六步教学评一体化闭环</h2>
+            <p class="section-intro">从 V1「讲—练—评—诊—推」升级为融合 MIT 18.01 整书学案的「讲—练—评—诊—读—迁」，只有通过迁移检验才记为已复核。</p>
+          </div>
+        </div>
+        <div class="grid-6">
+          <div class="card loop-card">
+            <div class="loop-num">1</div>
+            <h3>讲 · 概念探究</h3>
+            <p>五段式讲解：直观 → 严格定义 → 例题 → 反例 → 自测，附学案锚点。</p>
+          </div>
+          <div class="card loop-card">
+            <div class="loop-num">2</div>
+            <h3>练 · 双源题库</h3>
+            <p>人工深度核验母题 + MIT 18.01 全书 37 章 336 题，最终答案与过程分离。</p>
+          </div>
+          <div class="card loop-card">
+            <div class="loop-num">3</div>
+            <h3>评 · 步骤批改</h3>
+            <p>先算对再给 Rubric 步骤分，标出首错位置，并由前端自检总分一致性。</p>
+          </div>
+          <div class="card loop-card">
+            <div class="loop-num">4</div>
+            <h3>诊 · 错因归档</h3>
+            <p>自动记录错因标签、模块掌握度与薄弱点，告别只知道“错了”。</p>
+          </div>
+          <div class="card loop-card accent">
+            <div class="loop-num">5</div>
+            <h3>读 · 学案伴读</h3>
+            <p>白名单确定性引用，站内抽屉看原文摘要与原生 SVG 图，零幻觉页码。</p>
+          </div>
+          <div class="card loop-card accent">
+            <div class="loop-num">6</div>
+            <h3>迁 · 迁移验证</h3>
+            <p>阅读仅记“已回读”；独立完成同构或反例迁移题后，才点亮“已复核”。</p>
+          </div>
+        </div>
+      </section>
 
+      <!-- 核心示范路径速览 -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>深度核验示范路径（人工逐条验算）</h2>
+            <p class="section-intro">全书 37 章均已纳入结构化检索导航；以下 4 条核心教学闭环路径经过逐条数学核验与反例回归。</p>
+          </div>
+          <button class="btn sm ghost" data-scroll="nav" type="button">浏览全书 37 章 →</button>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="chapter-card-meta">
+              <span class="badge ok">深度核验 · 主线</span>
+              <span class="hint">MIT 18.01 第 13 章</span>
+            </div>
+            <h3 style="margin:8px 0 6px;font-family:var(--font-serif)">中值定理与斜率/横坐标辨析</h3>
+            <p class="hint" style="font-size:13.5px;margin-bottom:12px">拦截“把平均斜率 6 当作 c=6”的经典误区，结合图 13-1 与罗尔反例 $|x|$ 完成迁移闭环。</p>
+            <button class="btn sm secondary" data-load-qid="ch13-a1" type="button">载入第 13 章 A1</button>
+          </div>
+          <div class="card">
+            <div class="chapter-card-meta">
+              <span class="badge ok">深度核验 · 副线</span>
+              <span class="hint">MIT 18.01 第 1–2 章</span>
+            </div>
+            <h3 style="margin:8px 0 6px;font-family:var(--font-serif)">连续与可导逆命题辨析</h3>
+            <p class="hint" style="font-size:13.5px;margin-bottom:12px">从可去间断点补值（第 2 章第 11 题）切入，破除“连续即推出可导”谬误，衔接 $x^2\sin(1/x)$ 导数定义。</p>
+            <button class="btn sm secondary" data-load-qid="ch02-ex11" type="button">载入第 2 章第 11 题</button>
+          </div>
+          <div class="card">
+            <div class="chapter-card-meta">
+              <span class="badge ok">深度核验 · 副线</span>
+              <span class="hint">MIT 18.01 第 8 & 32 章</span>
+            </div>
+            <h3 style="margin:8px 0 6px;font-family:var(--font-serif)">局部近似误差与洛必达边界</h3>
+            <p class="hint" style="font-size:13.5px;margin-bottom:12px">区分凹凸性定误差方向与拉格朗日余项定上界（例 8.1），并回归 K04 洛必达“去心邻域 vs 点处”辨析。</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn sm secondary" data-load-qid="ch08-ex81" type="button">载入例 8.1</button>
+              <button class="btn sm ghost" data-load-qid="ch32-lhopital" type="button">K04 洛必达</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
 
-</script></body></html>
+    <!-- 全书知识导航（MIT 18.01 第 0–36 章） -->
+    <section id="nav" class="shell section hidden">
+      <div class="section-head">
+        <div>
+          <h2>MIT 18.01 全书知识导航（第 0–36 章）</h2>
+          <p class="section-intro">
+            由离线脚本提取自《MIT 18.01 中文自学学案》，诚实区分「本学期核心重点 / 深度核验章」与「学案拓展单元（积分与级数）」。
+          </p>
+        </div>
+        <a class="btn sm secondary" href="https://umtairitsusama.github.io/mit-18-01-chinese-study-guide/" target="_blank" rel="noopener">新标签打开完整学案站 ↗</a>
+      </div>
+      <div id="unit-tabs" class="unit-tabs"></div>
+      <div id="chapter-grid" class="chapter-grid"></div>
+    </section>
+
+    <!-- 智能问答两栏工作台 -->
+    <section id="chat" class="shell section hidden">
+      <div class="workspace">
+        <!-- 左侧：主对话区 -->
+        <div class="panel chat-panel">
+          <div class="panel-head">
+            <div>
+              <h3>智能问答与步骤批改</h3>
+              <div class="hint">SSE 流式响应 · 白名单防幻觉学案引用 · 本地浏览器隐私存储</div>
+            </div>
+            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+              <button class="btn xs ghost" id="export-chat" type="button">导出会话 .md</button>
+              <button class="btn xs ghost" id="clear-chat" type="button">清空当前会话</button>
+              <span id="status-tag" class="badge">就绪</span>
+            </div>
+          </div>
+
+          <div class="modebar" id="modes"></div>
+
+          <div id="return-banner" class="return-banner hidden">
+            <span id="return-banner-text">📖 已保留当前题干与草稿，你可以直接回到这一步继续作答。</span>
+            <button id="return-banner-close" class="btn xs ghost" type="button">知道了</button>
+          </div>
+
+          <div id="chatlog" class="chatlog" role="log" aria-live="polite" aria-label="对话记录"></div>
+
+          <div id="thinking" class="thinking hidden">
+            <span id="thinking-text">● 正在实时推理与核验步骤…</span>
+            <button id="stop-btn" class="btn xs danger" type="button">■ 停止生成</button>
+          </div>
+
+          <div class="composer" id="composer">
+            <!-- LaTeX 快捷符号工具条 -->
+            <div class="latex-toolbar" aria-label="LaTeX 常用数学符号快捷栏">
+              <span>符号快插：</span>
+              <button type="button" class="sym-btn" data-insert="\lim_{x\to 0}">lim</button>
+              <button type="button" class="sym-btn" data-insert="\to ">→</button>
+              <button type="button" class="sym-btn" data-insert="\infty">∞</button>
+              <button type="button" class="sym-btn" data-insert="\varepsilon">ε</button>
+              <button type="button" class="sym-btn" data-insert="\delta">δ</button>
+              <button type="button" class="sym-btn" data-insert="\frac{}{}">分数</button>
+              <button type="button" class="sym-btn" data-insert="\sqrt{}">√</button>
+              <button type="button" class="sym-btn" data-insert="x^2">x²</button>
+              <button type="button" class="sym-btn" data-insert="\int_{}^{}">∫</button>
+              <button type="button" class="sym-btn" data-insert="\sum_{n=1}^{\infty}">∑</button>
+              <button type="button" class="sym-btn" data-insert="\le ">≤</button>
+              <button type="button" class="sym-btn" data-insert="\ne ">≠</button>
+            </div>
+
+            <!-- 独立最终答案栏（载入有标准答案的母题时自动展开，杜绝整段抓数误判） -->
+            <div id="final-answer-box" class="final-answer-box hidden">
+              <label for="final-answer-input">最终答案栏（可选填）：</label>
+              <input id="final-answer-input" type="text" placeholder="仅填最终结果，如 3、1/2、-1/6、2xsinx+x^2cosx">
+              <button id="unload-q-btn" class="btn xs ghost" type="button">退出当前题</button>
+              <div class="final-answer-note" id="final-answer-note">
+                已载入核验题：自动判分<strong>仅读取上方最终答案栏</strong>，下方输入框写推理过程不会被误抓数字；留空则由 AI 按步骤引导或批改。
+              </div>
+            </div>
+
+            <div id="attach-list" class="attach-list hidden"></div>
+
+            <textarea id="input" maxlength="4000" aria-label="输入题目、解题过程或追问"
+              placeholder="输入题目、你的推理步骤或追问（支持 Markdown 与 $LaTeX$）。例如：求 f(x)=x^2 在 [1,5] 上的拉格朗日中值点 c，我算出平均斜率是 6，所以 c=6。"></textarea>
+
+            <div class="compose-row">
+              <div class="compose-left">
+                <button type="button" id="attach-btn" class="btn xs ghost" title="上传文字型 PDF（或支持视觉模型时传图片）">📎 PDF / 图片</button>
+                <input type="file" id="file-input" accept="image/*,.pdf" multiple hidden>
+                <span class="hint" id="vision-hint">文字型 PDF 自动提取文本；纯文本通道暂不解析图片</span>
+              </div>
+              <div class="compose-right">
+                <span class="hint">Enter 发送 · Shift+Enter 换行</span>
+                <button class="btn primary sm" id="send" type="button">发送</button>
+              </div>
+            </div>
+
+            <div class="quick-row">
+              <button type="button" class="quick-btn" id="hint-btn">💡 分层提示 (H1/3)</button>
+              <button type="button" class="quick-btn" data-q="请展示完整解答，附知识点、易错点与方法总结。">展示完整解答</button>
+              <button type="button" class="quick-btn" data-q="请帮我出一道同类型的迁移检验题，先不给答案。">出迁移检验题</button>
+              <button type="button" class="quick-btn" id="quick-grade-btn">切到解答批改</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：三 Tab 辅助面板（学案伴读 / 章节题库 / 本题草稿与自查） -->
+        <aside class="panel side-panel" aria-label="学案伴读与题库辅助栏">
+          <div class="side-tabs" role="tablist">
+            <button class="side-tab active" data-side-tab="guide" role="tab" type="button">📖 学案伴读</button>
+            <button class="side-tab" data-side-tab="bank" role="tab" type="button">📝 章节题库</button>
+            <button class="side-tab" data-side-tab="scratch" role="tab" type="button">✓ 条件自查</button>
+          </div>
+
+          <!-- Tab 1: 站内学案伴读抽屉 -->
+          <div id="side-pane-guide" class="side-body">
+            <label for="guide-chapter-select" class="hint" style="display:block;margin-bottom:5px">切换 MIT 18.01 章节（全书 37 章直达）：</label>
+            <select id="guide-chapter-select" class="guide-select"></select>
+            <div id="guide-drawer-content"></div>
+          </div>
+
+          <!-- Tab 2: 真实双源题库 -->
+          <div id="side-pane-bank" class="side-body hidden">
+            <div class="bank-source-switch">
+              <button id="bank-src-core" class="btn xs primary" type="button">深度核验母题</button>
+              <button id="bank-src-guide" class="btn xs ghost" type="button">MIT 18.01 全书336题</button>
+              <button id="load-random" class="btn xs secondary" type="button" style="margin-left:auto">随机抽题</button>
+            </div>
+            <div id="bank-chips" class="chips"></div>
+            <input id="bank-search" class="bank-search" placeholder="搜索知识点、章号或题干（如 中值、洛必达、ch13）">
+            <div id="bank-list" class="bank-list"></div>
+            <button id="bank-more" class="btn xs ghost hidden" type="button" style="width:100%;margin-top:10px">显示更多</button>
+          </div>
+
+          <!-- Tab 3: 本题草稿与条件自查 -->
+          <div id="side-pane-scratch" class="side-body hidden">
+            <div id="scratch-content"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 错题复盘与迁移验证 -->
+    <section id="review" class="shell section hidden">
+      <div class="section-head">
+        <div>
+          <h2>错题本、诊断图谱与迁移验证</h2>
+          <p class="section-intro">点开对应学案仅记为「已回读」；独立完成迁移检验题后，才点亮「已复核」徽章。所有数据仅存于当前浏览器本地。</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sm secondary" id="export-records" type="button">一键导出复习笔记 .md</button>
+          <button class="btn sm ghost" id="clear-wrong" type="button">清空学习记录</button>
+        </div>
+      </div>
+      <div id="review-container"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      <div><strong>数分智学伴 V2</strong> · 北京邮电大学《工科数学分析》数智实践大作业（选题 C1） · 作者：宋琪</div>
+      <div>融合教材：《MIT 18.01 单变量微积分中文自学学案》（作者署名 UmTairstsuSama（Songqi），改编自 MIT OCW 18.01 David Jerison Fall 2006，遵循 CC BY-NC-SA 4.0；中文自编解答非 MIT 官方答案）</div>
+    </div>
+  </footer>
+
+  <!-- API 设置与公共机隐私管理弹窗 -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-box">
+      <h3 id="settings-title">通道与 API 设置（隐私仅存本地）</h3>
+      <p class="hint" style="line-height:1.65">
+        <strong>优先级 1（个人 Key）</strong>：填写个人 API Key 后直接由浏览器请求所填服务（默认 <code>deepseek-flash</code>，支持图片）；Key 保存在当前浏览器。<br>
+        <strong>优先级 2（答辩期临时限流代理）</strong>：留空 API Key 并填写受保护 Worker 代理地址即可免 Key 直聊（服务端环境变量隔离密钥 + 单 IP 限流）。<br>
+        <strong>优先级 3（离线示例模式）</strong>：均未配置时自动进入离线示例模式，方便浏览完整闭环交互。
+      </p>
+      <label>答辩期演示代理 URL（可选，不填则用默认）
+        <input id="set-proxy" type="url" placeholder="例如 https://shufen-zhixueban-proxy.xxx.workers.dev">
+      </label>
+      <label>个人 API Key（可选，留空优先走演示代理）
+        <input id="set-key" type="password" autocomplete="off" placeholder="sk-...（仅存本地，公共机使用后请点击下方清除）">
+      </label>
+      <label>Base URL（自定义 Key 时生效）
+        <input id="set-base" type="url" placeholder="https://api.deepseek.com">
+      </label>
+      <label>模型名称（自定义 Key 时生效，默认 deepseek-flash）
+        <input id="set-model" type="text" placeholder="deepseek-flash">
+      </label>
+      <label><input id="set-vision" type="checkbox" style="width:auto"> 此模型支持图片输入（自定义模型名称时可手动启用，DeepSeek 文本模型请保持关闭）</label>
+      <div class="modal-actions">
+        <button id="set-save" class="btn primary sm" type="button">保存并检测连通性</button>
+        <button id="set-reset" class="btn secondary sm" type="button">恢复默认</button>
+        <button id="set-wipe-all" class="btn danger sm" type="button">公共机一键清除 Key 与记录</button>
+        <button id="set-close" class="btn ghost sm" type="button" style="margin-left:auto">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SVG 插图灯箱放大 -->
+  <div id="img-lightbox" class="img-lightbox hidden" title="点击任意处关闭">
+    <img id="lightbox-img" src="" alt="学案高清几何插图放大预览">
+  </div>
+
+  <!-- 零构建模块化脚本 -->
+  <script src="js/study-guide-index.js"></script>
+  <script src="js/prompts.js"></script>
+  <script src="js/question-bank.js"></script>
+  <script src="js/grader.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
