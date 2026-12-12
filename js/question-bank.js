@@ -1,6 +1,6 @@
 // 数分智学伴 V2 · 真实分层双源题库（彻底废弃旧版假 100 题循环）
-// 源 A：32 道人工深度核验母题（含核心示范路径第 13/2/8/1/32 章 + K01-K04 经典核验题 + 独立迁移反例题）
-// 源 B：MIT 18.01 全书 37 章（336 道真实分层练习）直接从 STUDY_GUIDE_INDEX 动态读取
+// 源 A：28 道人工深度核验母题（含核心示范路径第 13/2/8/1/32 章 + K01-K04 经典核验题 + 独立迁移反例题）
+// 源 B：MIT 18.01 全书 37 章（356 道真实分层练习）直接从 STUDY_GUIDE_INDEX 动态读取
 window.SX_QUESTION_BANK = (function () {
   const CORE_QUESTIONS = [
     // === 核心示范路径 1：第 13 章 中值定理（答辩主线） ===
@@ -60,7 +60,7 @@ window.SX_QUESTION_BANK = (function () {
     },
     {
       id: 'ch13-a2',
-      code: '第13章 A2',
+      code: '第13章 罗尔练习',
       topic: '中值定理',
       chapterId: 'ch13',
       sourceAnchor: 'ch13-1-罗尔定理-相同端点高度带来水平切线',
@@ -70,7 +70,7 @@ window.SX_QUESTION_BANK = (function () {
       diff: '基础',
       kind: 'numeric',
       answer: ['1'],
-      text: '【MIT 18.01 第13章 A2】设 $f(x)=x^2-2x$ 在 $[0,2]$ 上满足罗尔定理，求使 $f\'(c)=0$ 的点 $c$。',
+      text: '【罗尔定理变式】设 $f(x)=x^2-2x$ 在 $[0,2]$ 上满足罗尔定理，求使 $f\'(c)=0$ 的点 $c$。',
       conditions: [
         '验证 $[0,2]$ 连续与 $(0,2)$ 可导',
         '验证 $f(0)=f(2)=0$',
@@ -248,7 +248,7 @@ window.SX_QUESTION_BANK = (function () {
     // === 核心示范路径 4：K01-K04 王牌数学纠错回归题 ===
     {
       id: 'k01-eps-n',
-      code: '王牌核验 K01',
+      code: '概念辨析 K01',
       topic: '极限与连续',
       chapterId: 'ch2',
       sourceAnchor: 'ch2-1-极限的语言与数值侦察',
@@ -263,7 +263,7 @@ window.SX_QUESTION_BANK = (function () {
       conditions: [
         '化简差值 $|\\frac{n+1}{2n+3}-\\frac{1}{2}|=\\frac{1}{4n+6}$',
         '代入 $n>1/\\varepsilon$ 推出 $4n+6>4n>4/\\varepsilon \\Rightarrow \\frac{1}{4n+6}<\\frac{\\varepsilon}{4}<\\varepsilon$',
-        '明确结论：可行（N 只需存在、不要求最优）'
+        '阈值可行。若要求 N 是自然数，取不小于该阈值的最小整数即可'
       ],
       hints: [
         'H1 方向：先把 $|\\frac{n+1}{2n+3}-\\frac{1}{2}|$ 通分化简，看看分子分母长什么样。',
@@ -274,7 +274,7 @@ window.SX_QUESTION_BANK = (function () {
     },
     {
       id: 'k03-taylor-sinx',
-      code: '王牌核验 K03',
+      code: '概念辨析 K03',
       topic: '泰勒公式',
       chapterId: 'ch35',
       sourceAnchor: 'ch35-核心定义与定理',
@@ -300,7 +300,7 @@ window.SX_QUESTION_BANK = (function () {
     },
     {
       id: 'ch32-lhopital',
-      code: '王牌核验 K04',
+      code: '概念辨析 K04',
       topic: '极限与连续',
       chapterId: 'ch32',
       sourceAnchor: 'ch32-洛必达法则及其条件',
@@ -683,6 +683,65 @@ window.SX_QUESTION_BANK = (function () {
   ];
 
   // 从 MIT 18.01 全书 37 章动态构建学案章节原题列表
+  // 逐题指定可以安全地核对的结果。多问题干只对数值部分作出反馈。
+  const checks = {
+    'ch1-a2':['3','先写出增量之差，常数项会怎样变化？'],
+    'ch1-a3':['3','一次函数在不同位置的斜率有变化吗？'],
+    'ch1-b5':['-1/4','先把两个倒数通分，再约去非零增量。'],
+    'ch2-a1':['11','一次函数处处连续，可以直接代入。'],
+    'ch2-a2':['4','把分子按平方差分解，注意极限过程里自变量没有取到 2。'],
+    'ch2-b5':['1/2','试试用根式的共轭式同时乘分子和分母。'],
+    'ch2-b6':['3','让分母和正弦的自变量相同，再补偿多乘的常数。'],
+    'ch2-c10':['1/2','把余弦差改写成半角正弦的平方。','ch02-1mcos'],
+    'ch2-c11':['2','先求附近的极限，再看这个点需要补什么值。','ch02-ex11'],
+    'ch5-a2':['-4','对乘积求导时，注意 y 也随 x 变化。'],
+    'ch8-a2':['2.01','先求根号函数在 4 处的切线斜率。'],
+    'ch8-a3':['0.05','取零点为展开中心，先确认使用弧度制。'],
+    'ch13-a1':['3','先分清斜率与切点的横坐标。','ch13-a1'],
+    'ch13-a2':['2','检验两个端点的函数值，再找水平切线。'],
+    'ch32-a1':['3','先确认未定式类型，再分别求导。'],
+    'ch32-a2':['2/5','分别除以自变量，试着凑出两个重要极限。'],
+    'ch32-a3':['1/2','第一次求导后还要重新判断未定式。'],
+    'ch32-a4':['0','把乘积改写成对数与倒数的商。'],
+    'ch32-a5':['2/3','先代入极限点。是否真的出现了未定式？'],
+    'ch32-b6':['0','先求分子的导数，留意复合函数的内层。'],
+    'ch32-b7':['0','把指数放到分母，观察多项式的次数怎样下降。'],
+    'ch32-b8':['2','用共轭式消去根式差，再同除以自变量。']
+  };
+  const methods = {
+    ch0:'先标出定义域，再检查对称性与角度单位。',
+    ch1:'画出局部的割线，区分差商与它的极限。',
+    ch2:'先试代入，再区分左右极限与点处函数值。',
+    ch3:'圈出最外层运算，先决定用乘积、商还是复合求导法则。',
+    ch4:'用箭头把输入到输出的函数依次写出，从最外层求导。',
+    ch5:'给出点时先代回原式。对含 y 的项求导时别漏掉内层导数。',
+    ch6:'检查底数和真数的范围。变量同时出现在底数与指数时，考虑取对数。',
+    ch8:'先定展开中心，写出从中心到目标点的增量。',
+    ch9:'列出导数为零或不存在的分界点，再做符号表。',
+    ch10:'把约束代入目标函数，保留可行区间与边界候选点。',
+    ch11:'先用方程联系各个随时间变化的量，求导后再代入瞬时数据。',
+    ch12:'画出当前点的切线，检查分母和迭代后的残差。',
+    ch13:'在纸上标出区间端点，依次检查连续、可导及端点值。',
+    ch14:'用求导反向检查原函数，留意常数项。',
+    ch15:'分离变量时先检查除法会不会漏掉常数解。',
+    ch17:'画出积分区间与横轴，区分带符号的积分和面积。',
+    ch18:'标记积分的上下限，辨别哪些量依赖外部变量。',
+    ch19:'求原函数后先验导数，再按上限减下限代入。',
+    ch20:'画出区域，检查对数定义域和积分上下限。',
+    ch21:'先画一条代表性截面，标出到旋转轴的距离。',
+    ch22:'从一小段贡献开始，写出量纲，再确定积分范围。',
+    ch23:'列出节点间距、端点和中间点各自的权重。',
+    ch25:'检查正弦和余弦的幂次奇偶，再决定保留哪一个微分因子。',
+    ch26:'先配方，再根据平方项的正负选择三角代换和角度范围。',
+    ch27:'先比较分子与分母次数，再因式分解分母。',
+    ch28:'选择一个求导后更简单的因子，再找另一个因子的原函数。',
+    ch29:'先确定参数范围和运动方向，检查曲线是否重复走过。',
+    ch30:'先在草稿上画出一个极角区间，标出径向起点和终点。',
+    ch32:'先辨别未定式，检查去心邻域中的可导性和分母导数。',
+    ch33:'标出所有瑕点或无限端点，每个位置分别写成极限。',
+    ch34:'先看通项是否趋零，再判断能否与熟悉的正项级数比较。',
+    ch35:'确定展开中心和最低需要的阶数。若求收敛区间，单独检验端点。'
+  };
   function getGuideExercises(chapterFilter) {
     const idx = window.STUDY_GUIDE_INDEX;
     if (!idx || !idx.chapters) return [];
@@ -692,8 +751,13 @@ window.SX_QUESTION_BANK = (function () {
       ['A', 'B', 'C'].forEach(grp => {
         const diff = grp === 'A' ? '基础' : (grp === 'B' ? '中档' : '挑战');
         (ch.exercises && ch.exercises[grp] || []).forEach(ex => {
+          const key = `${ch.id}-${grp.toLowerCase()}${ex.num}`;
+          const check = checks[key];
+          const twin = check && CORE_QUESTIONS.find(q=>q.id===check[2]);
           list.push({
-            id: `${ch.id}-${grp.toLowerCase()}${ex.num}`,
+            id: `guide-${ch.id}-${grp.toLowerCase()}${ex.num}`,
+            solution: ex.solution,
+            minutes: ex.minutes,
             code: `第${ch.chapter}章 ${grp}${ex.num}`,
             topic: ch.unitShort,
             chapterId: ch.id,
@@ -702,20 +766,21 @@ window.SX_QUESTION_BANK = (function () {
             readingTask: `对照 ${ch.title} 的核心定义与常见错辨，独立写出解题条件与步骤。`,
             verified: ch.verified,
             diff,
-            kind: 'open',
-            answer: null,
+            kind: check ? 'numeric' : 'open',
+            answer: check ? [check[0]] : null,
+            twin: twin?.id,
             text: `【MIT 18.01 ${ch.title} · ${grp}组第${ex.num}题】${ex.text}`,
             conditions: [
               '已明确题目给出的定义域、区间或前提条件',
               '已确定拟使用的定义或定理并逐条验证条件',
               '已完成推导并通过代值/求导/特例复核'
             ],
-            hints: [
+            hints: twin?.hints || [
               `H1 方向：先回顾「${ch.title}」的核心定义，写下题目已知条件与目标。`,
-              'H2 关键步：对照右侧「学案伴读」中的本节要点与常见错辨，写出第一步关键变形或定理应用。',
+              'H2 关键步：'+(check?.[1] || methods[ch.id] || ch.summary),
               'H3 框架：写前提 → 选方法/定理 → 规范推导 → 代特值或逆运算验算。'
             ],
-            transferId: null
+            transferId: twin?.transferId || null
           });
         });
       });
@@ -727,7 +792,7 @@ window.SX_QUESTION_BANK = (function () {
     if (!id) return null;
     const core = CORE_QUESTIONS.find(q => q.id === id);
     if (core) return core;
-    return getGuideExercises('ALL').find(q => q.id === id) || null;
+    return getGuideExercises('ALL').find(q => q.id === id || q.id === 'guide-' + id) || null;
   }
 
   return {

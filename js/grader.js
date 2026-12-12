@@ -12,23 +12,23 @@ window.SX_GRADER = (function () {
       .replace(/³/g, '^3')
       .replace(/\\/g, '')
       .replace(/[{}]/g, '')
-      .replace(/\s+/g, '')
-      .toLowerCase();
+      .replace(/\s+/g, '');
   }
 
   // 解析单个纯数值/分数/简单 LaTeX 分数表达式，严禁扫描整段推理文字！
   function parseSingleNumber(raw) {
-    let s = String(raw || '').trim();
+    let s = String(raw ?? '').trim();
     if (!s) return NaN;
     // 去掉首尾 $ 和常见前缀如 "c=" / "a=" / "x=" / "答案："
     s = s.replace(/^\$+|\$+$/g, '').trim();
     s = s.replace(/^(?:最终答案|答案|结果|解|得|故|所以)?\s*[:：=]?\s*/i, '');
     s = s.replace(/^[a-zA-Z]\s*=\s*/, '').trim();
-    s = s.replace(/[。，,;.!！?？]+$/, '').trim();
+    s = s.replace(/[。，,;.？?]+$/, '').trim();
     s = s.replace(/−|–|—/g, '-');
     // 将 \frac{a}{b} 或 \dfrac{a}{b} 转为 a/b
     s = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)');
-    s = s.replace(/\s+/g, '');
+    if (/\d\s+\d/.test(s)) return NaN;
+    s = s.replace(/\s+/g, '').replace(/^(-?)\./,(_,sign)=>sign+'0.');
     // 允许形如 -1/6, -(1)/(6), (-1)/(6), 0.5, 2.0025, 3
     let sign = 1;
     let body = s;
@@ -38,10 +38,12 @@ window.SX_GRADER = (function () {
     } else if (body.startsWith('+')) {
       body = body.slice(1);
     }
+    if (/^[+-]/.test(body)) return NaN;
     const cleaned = body.replace(/^\(([^()]+)\)$/, '$1');
     if (/^-?\d+(?:\.\d+)?$/.test(cleaned)) {
       return sign * Number(cleaned);
     }
+    if (cleaned.split('/').some(t=>t.startsWith('(')!==t.endsWith(')'))) return NaN;
     const fracMatch = cleaned.match(/^\(?(-?\d+(?:\.\d+)?)\)?\/\(?(-?\d+(?:\.\d+)?)\)?$/);
     if (fracMatch) {
       const den = Number(fracMatch[2]);
@@ -85,7 +87,7 @@ window.SX_GRADER = (function () {
       };
     }
 
-    const explicitAns = String(finalAnswerInput || '').trim();
+    const explicitAns = String(finalAnswerInput ?? '').trim();
     const candidate = explicitAns || extractExplicitConclusion(processText);
 
     if (!candidate) {
@@ -108,7 +110,7 @@ window.SX_GRADER = (function () {
       const matched = question.answer.some(ans => {
         const target = parseSingleNumber(ans);
         if (Number.isNaN(target)) return false;
-        const tol = Math.max(1e-4, Math.abs(target) * 1e-3);
+        const tol = 1e-10;
         return Math.abs(val - target) <= tol;
       });
       return {
@@ -121,8 +123,11 @@ window.SX_GRADER = (function () {
     }
 
     // 表达式题（expr）
-    const normCand = normalizeExpr(candidate.replace(/^[a-zA-Z]'?\s*=\s*/, ''));
-    const matched = question.answer.some(ans => normalizeExpr(ans) === normCand);
+    const tidy = v => normalizeExpr(v)
+      .replace(/(\d)\*([a-z])/g,'$1$2').replace(/([x2])\*(sin|cos)/g,'$1$2')
+      .replace(/(sin|cos)\(x\)/g,'$1x').replace(/^(-?)\((2x|x)\)\/\((y|1\+x\^2|x\^2\+1)\)$/, (_, sign, a, b) => sign+a+'/'+(b==='y'?b:'('+b+')'));
+    const normCand = tidy(candidate.replace(/^[a-zA-Z]'?\s*=\s*/, ''));
+    const matched = question.answer.some(ans => tidy(ans) === normCand);
     if (matched) {
       return {
         status: 'correct',
@@ -130,19 +135,8 @@ window.SX_GRADER = (function () {
         reason: `最终表达式“${candidate}”与标准答案等价。`
       };
     }
-    // 表达式可能存在代数等价形式（如展开/因式分解差异），若写得很复杂，交给 AI 确认而非武断判错
-    if (normCand.length > 26) {
-      return {
-        status: 'route_ai',
-        extracted: candidate,
-        reason: '表达式较长，可能存在等价变形，交由 AI 核验等价性与步骤。'
-      };
-    }
-    return {
-      status: 'wrong',
-      extracted: candidate,
-      reason: `最终表达式“${candidate}”与预设标准形式不一致，请结合下方 AI 批改核对是否存在等价变形或计算失误。`
-    };
+    // 未识别的等价写法不记错。
+    return { status: 'route_ai', extracted: candidate, reason: '本地无法确认该写法的等价性。' };
   }
 
   /**
@@ -159,7 +153,7 @@ window.SX_GRADER = (function () {
       const m = line.match(/^\s*\|\s*([^|]+?)\s*\|\s*(\d+(?:\.\d+)?)\s*(?:分)?\s*\|\s*(\d+(?:\.\d+)?)\s*(?:分)?\s*\|\s*([^|]*)\|?/);
       if (m) {
         const step = m[1].replace(/\*/g, '').trim();
-        if (/^步骤|^-+$/.test(step)) return;
+        if (/^步骤$|^-+$/.test(step)) return;
         rows.push({
           lineIdx,
           step,
@@ -182,6 +176,8 @@ window.SX_GRADER = (function () {
     const total = totalRow ? totalRow.full : stepSumFull;
 
     const warnings = [];
+    if (!totalRow || !stepRows.length) warnings.push('评分表缺少步骤或合计');
+    if (stepRows.some(r => r.got > r.full)) warnings.push('单步得分超过该步满分');
     if (totalRow && stepRows.length > 0) {
       if (Math.abs(stepSumGot - totalRow.got) > 1e-3) {
         warnings.push(`各步骤实得分之和为 ${stepSumGot}，与总分行 ${totalRow.got} 不一致`);

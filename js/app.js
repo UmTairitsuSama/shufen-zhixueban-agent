@@ -2,13 +2,10 @@
 (function () {
   const MODES = ['概念探究', '引导式解题', '解答批改', '错题复盘', '综合练习', '分层出题'];
   const UNITS = [
-    { id: 'ALL', label: '全书 37 章' },
-    { id: 'unit0', label: '预备基础 (ch0)' },
-    { id: 'unit1', label: '单元一 · 极限与微分 (ch1–7)' },
-    { id: 'unit2', label: '单元二 · 微分应用与中值 (ch8–13)' },
-    { id: 'unit3', label: '单元三 · 积分基础 (ch14–24)' },
-    { id: 'unit4', label: '单元四 · 积分技巧 (ch25–31)' },
-    { id: 'unit5', label: '单元五 · 洛必达与级数 (ch32–36)' }
+    { id: 'ALL', label: '全部' }, { id: 'unit0', label: '预备知识' },
+    { id: 'unit1', label: '极限与微分' }, { id: 'unit2', label: '微分应用' },
+    { id: 'unit3', label: '积分基础' }, { id: 'unit4', label: '积分技巧' },
+    { id: 'unit5', label: '洛必达与级数' }
   ];
 
   const INDEX = window.STUDY_GUIDE_INDEX || { guideBaseUrl: 'https://umtairitsusama.github.io/mit-18-01-chinese-study-guide/', chapters: [] };
@@ -39,7 +36,9 @@
     bankLimit: 24,
     activeChapterId: 'ch13',
     currentQuestion: null,
-    activeTransferForWrongIdx: null, // 若当前在做某条错题的迁移检验题，通过后自动点亮该错题“已复核”
+    activeTransferId: null,
+    drafts: loadJSON('sx-drafts', {}),
+    bankChapter: '', level: '', filtered: [], assisted: false, // 若当前在做某条错题的迁移检验题，通过后自动点亮该错题“已复核”
     hintLevel: 0,
     checkedConditions: {},
     messagesByMode: Object.fromEntries(MODES.map(m => [m, loadJSON('sx-v2-chat-' + m, [])])),
@@ -50,7 +49,7 @@
     abortController: null,
     settings: {
       proxyUrl: localStorage.getItem('sx-proxy-url') || API.DEFAULT_PROXY_URL || '',
-      apiKey: localStorage.getItem('sx-api-key') || '',
+      apiKey: sessionStorage.getItem('sx-api-key') || '',
       apiBase: localStorage.getItem('sx-api-base') || API.DEFAULT_BYOK_BASE,
       apiModel: localStorage.getItem('sx-api-model') || API.DEFAULT_BYOK_MODEL,
       apiVision: localStorage.getItem('sx-api-vision') === 'true'
@@ -61,14 +60,16 @@
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function activeMessages() {
-    return state.messagesByMode[state.mode] || (state.messagesByMode[state.mode] = []);
+    const key = state.currentQuestion ? 'q-'+state.currentQuestion.id : state.mode;
+    if (!state.messagesByMode[key]) state.messagesByMode[key] = loadJSON('sx-v2-chat-'+key,[]);
+    return state.messagesByMode[key];
   }
   function saveMessages() {
-    const messages = activeMessages().slice(-40).map(({ attachments, ...message }) => ({
-      ...message,
+    const messages = activeMessages().slice(-40).map(({ attachments, boundQuestion, ...message }) => ({
+      ...message, boundQuestion: boundQuestion && {chapterId:boundQuestion.chapterId,sourceAnchor:boundQuestion.sourceAnchor,readingTask:boundQuestion.readingTask},
       attachments: attachments?.map(({ kind, name }) => ({ kind, name }))
     }));
-    try { localStorage.setItem('sx-v2-chat-' + state.mode, JSON.stringify(messages)); } catch (_) {}
+    try { localStorage.setItem('sx-v2-chat-' + (state.currentQuestion ? 'q-'+state.currentQuestion.id : state.mode), JSON.stringify(messages)); } catch (_) {}
   }
   function saveWrong() {
     try { localStorage.setItem('sx-v2-wrong', JSON.stringify(state.wrong.slice(0, 40))); } catch (_) {}
@@ -81,35 +82,32 @@
       time: new Date().toLocaleString('zh-CN'),
       topic: topic || '综合练习',
       mode: state.mode,
+      questionId: state.currentQuestion?.id,
       correct: !!correct,
       errorType: errorType || ''
     });
+    state.records.length=Math.min(state.records.length,200);
     saveRecords();
   }
 
   // 局部精准 MathJax 排版（兼容异步加载完成时机，避免首屏裸露 TeX）
+  let mathQueue = Promise.resolve();
   function typesetEl(el) {
-    try {
-      const mj = window.MathJax;
-      if (!mj) return;
-      const run = () => {
-        if (typeof mj.typesetPromise === 'function') {
-          mj.typesetPromise(el ? [el] : undefined).catch(() => {});
-        }
-      };
-      if (mj.startup && mj.startup.promise) {
-        mj.startup.promise.then(run).catch(() => {});
-      } else {
-        run();
-      }
-    } catch (_) {}
+    const mj = window.MathJax;
+    if (!mj?.startup?.promise || !el) return;
+    mathQueue = mathQueue.then(() => mj.startup.promise).then(async () => {
+      if (!el.isConnected) return;
+      // 由移除旧节点的渲染函数释放公式缓存。
+      await mj.typesetPromise([el]);
+      if (el.id === 'chatlog') scrollReply();
+    }).catch(console.error);
   }
 
   // ===== 主题切换 =====
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
     const btn = $('theme-btn');
-    if (btn) btn.textContent = state.theme === 'dark' ? '☀ 书卷日间' : '🌙 护眼夜间';
+    if (btn) btn.textContent = state.theme === 'dark' ? '☀ 日间' : '☾ 夜间';
     localStorage.setItem('sx-theme', state.theme);
   }
 
@@ -117,6 +115,8 @@
   function showPage(page) {
     const ok = ['home', 'nav', 'chat', 'review'].includes(page) ? page : 'home';
     state.page = ok;
+    refreshHome();
+    document.querySelector('.workspace').classList.remove('reading');
     ['home', 'nav', 'chat', 'review'].forEach(id => {
       const sec = $(id);
       if (sec) sec.classList.toggle('hidden', id !== ok);
@@ -135,7 +135,7 @@
       renderGuideDrawer(state.activeChapterId);
       renderScratchPane();
     }
-    typesetEl($(ok));
+    if (ok !== 'chat') typesetEl($(ok));
   }
 
   // ===== Hero 拉格朗日中值定理 SVG 互动卡片 =====
@@ -166,11 +166,11 @@
     function updateMvt(c) {
       const y = c * c;
       const slope = 2 * c;
-      const isMatch = Math.abs(c - 3) <= 0.08;
+      const isMatch = c === 3;
       const color = isMatch ? '#2A6F4E' : '#B84A39';
 
       const dx = 1.25;
-      const x1 = Math.max(0.2, c - dx);
+      const x1 = Math.max(c / 2, c - dx);
       const x2 = Math.min(5.3, c + dx);
       const y1 = y + slope * (x1 - c);
       const y2 = y + slope * (x2 - c);
@@ -194,10 +194,13 @@
       pc.setAttribute('fill', color);
 
       const lbl = $('mvt-clabel');
-      lbl.setAttribute('x', Math.min(340, mapX(c) + 10));
-      lbl.setAttribute('y', Math.max(30, mapY(y) - 10));
+      $('tan-key').setAttribute('stroke', color);
+      $('tan-label').setAttribute('fill', color);
+      $('tan-label').textContent = `切线　斜率 ${slope.toFixed(2)}`;
+      lbl.setAttribute('x', mapX(c) + 15);
+      lbl.setAttribute('y', Math.min(187, mapY(y) + 20));
       lbl.setAttribute('fill', color);
-      lbl.textContent = `c=${c.toFixed(2)}, f'(c)=${slope.toFixed(2)}`;
+      lbl.textContent = 'c';
 
       $('mvt-c-val').textContent = c.toFixed(2);
       $('mvt-slope-val').textContent = slope.toFixed(2);
@@ -211,6 +214,14 @@
       }
     }
 
+    const svg = $('mvt-svg');
+    const drag = e => {
+      const pt = new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      slider.value = (pt.x - 50) / 60;
+      updateMvt(Number(slider.value));
+    };
+    svg.onpointerdown = e => { svg.setPointerCapture(e.pointerId); drag(e); };
+    svg.onpointermove = e => { if (svg.hasPointerCapture(e.pointerId)) drag(e); };
     slider.addEventListener('input', () => updateMvt(Number(slider.value)));
     updateMvt(Number(slider.value));
   }
@@ -224,12 +235,25 @@
 
     const st = await API.probeChannel(state.settings);
     pill.className = 'status-pill ' + (st.mode === 'proxy' ? 'online' : st.mode === 'byok' ? 'byok' : 'offline');
-    txt.textContent = st.message;
+    txt.textContent = st.mode === 'offline' ? '本地练习' : st.mode === 'proxy' ? '教学代理' : '个人服务';
+    pill.title = st.message;
+    $('attach-btn').disabled = st.mode === 'offline';
+    $('quick-grade-btn').classList.toggle('hidden', st.mode === 'offline');
+    $('modes').classList.toggle('hidden', st.mode === 'offline');
+    if (st.mode==='offline' && state.settings.proxyUrl) {
+      offlineBanner.querySelector('span').textContent='教学代理未连接。可继续本地练习，或检查 AI 设置。';
+    } else {
+      offlineBanner.querySelector('span').textContent='本地可练习、查解法。答疑和步骤批改需连接 AI。';
+    }
+    $('hero-start').textContent = st.mode === 'offline' ? '按章节学习' : '向助教提问';
+    $('vision-hint').classList.toggle('hidden', st.mode === 'offline');
+    document.body.classList.toggle('local',st.mode === 'offline');
+    updateComposer();
     offlineBanner.classList.toggle('hidden', st.mode !== 'offline');
     if (visionHint) {
       visionHint.textContent = st.visionSupported
-        ? '当前模型支持图片与 PDF 多模态解析'
-        : '文字型 PDF 自动提取文本；纯文本模型通道不支持图片识图（绝不触发 400 报错）';
+        ? '可附图片或 PDF'
+        : '仅文字型 PDF';
     }
   }
 
@@ -322,8 +346,8 @@
         ? fallbackQuestion.readingTask
         : (ch.commonPitfalls && ch.commonPitfalls[0] ? `重点辨析：${ch.commonPitfalls[0]}` : ch.summary);
       const tierBadge = ch.verified
-        ? '<span class="badge ok">深度核验章</span>'
-        : (ch.tier === 'ext' ? '<span class="badge gold">学案拓展单元</span>' : '<span class="badge">全书白名单索引</span>');
+        ? '<span class="badge ok">重点章</span>'
+        : (ch.tier === 'ext' ? '<span class="badge gold">学案拓展单元</span>' : '<span class="badge">学案</span>');
       const url = INDEX.guideBaseUrl + '#' + encodeURIComponent(exactAnchor);
       const figPreview = ch.figs && ch.figs[0]
         ? `<span class="hint">含几何插图：${esc(ch.figs[0].caption)}</span>`
@@ -333,9 +357,9 @@
           <span class="ref-card-title">📖 学案依据 · ${esc(ch.title)}</span>
           ${tierBadge}
         </div>
-        <div class="ref-card-task">${esc(task)}</div>
+        <div class="ref-card-task">${renderMarkdownHTML(task)}</div>
         <div class="ref-card-actions">
-          <button type="button" class="btn xs secondary" data-open-drawer="${ch.id}">侧栏伴读抽屉快读</button>
+          <button type="button" class="btn xs secondary" data-open-drawer="${ch.id}">查看学案</button>
           <a class="btn xs ghost" href="${url}" target="_blank" rel="noopener" data-ext-guide="${ch.id}">新标签打开全书原文 ↗</a>
           ${figPreview}
         </div>
@@ -346,7 +370,7 @@
   function buildAuditHTML(audit) {
     if (!audit) return '';
     let html = `<div class="rubric-banner">
-      <span>📊 <strong>Rubric 步骤分提取</strong>：总得分 <strong>${audit.got} / ${audit.total}</strong>${audit.firstDeductStep ? ` ｜ 首错扣分步：${esc(audit.firstDeductStep.step)}` : ' ｜ 全部步骤通过'}</span>
+      <span><strong>步骤评分</strong>　总得分 <strong>${audit.got} / ${audit.total}</strong>${audit.firstDeductStep ? ` ｜ 首次扣分：${esc(audit.firstDeductStep.step)}` : ' ｜ 全部步骤通过'}</span>
       <span class="badge ${audit.consistent ? 'ok' : 'danger'}">${audit.consistent ? '✓ 算术与结论自检一致' : '⚠ 自检发现潜在矛盾'}</span>
     </div>`;
     if (!audit.consistent) {
@@ -364,7 +388,7 @@
     const audit = !isUser ? GRADER.auditRubricConsistency(cleaned) : null;
     const label = isUser
       ? '你'
-      : `数分智学伴${msg.isOffline ? ' · 离线示例' : ''}`;
+      : `数分智学伴${msg.isOffline ? ' · 本地' : ''}`;
     const attachHTML = msg.attachments && msg.attachments.length
       ? `<div class="attach-row">${msg.attachments.map(a => a.thumb ? `<img class="attach-thumb" src="${a.thumb}" alt="">` : `<span class="badge muted">${esc(a.name)}</span>`).join('')}</div>`
       : '';
@@ -391,7 +415,10 @@
     const el = $('chatlog');
     if (!el) return;
     const msgs = activeMessages();
-    el.innerHTML = msgs.map((m, i) => renderBubbleContent(m, i)).join('');
+    window.MathJax?.typesetClear?.([el]);
+    el.innerHTML = msgs.map((m, i) => renderBubbleContent(m, i)).join('') || emptyChat();
+    el.querySelectorAll('[data-start]').forEach(b => b.onclick = () => loadQuestion(BANK.findById(b.dataset.start)));
+    el.querySelectorAll('[data-book]').forEach(b => b.onclick = () => openBank(b.dataset.book));
     el.scrollTop = el.scrollHeight;
     bindChatBubbleEvents(el);
     typesetEl(el);
@@ -506,7 +533,7 @@
   function markChapterReadInWrongBook(chId) {
     let changed = false;
     state.wrong.forEach(w => {
-      if (w.chapterId === chId && w.status === 'new') {
+      if (w.chapterId === chId && w.questionId === state.currentQuestion?.id && w.status === 'new') {
         w.status = 'read';
         w.readAt = new Date().toLocaleString('zh-CN');
         changed = true;
@@ -531,12 +558,13 @@
 
   function switchMode(m, silent) {
     if (!MODES.includes(m)) return;
+    if (state.isStreaming) return;
     state.mode = m;
     renderModebar();
-    if (!activeMessages().length && !silent) {
+    if (!state.currentQuestion && !activeMessages().length && !silent && API.getStatus().mode !== 'offline') {
       activeMessages().push({
         role: 'assistant',
-        text: `已进入「**${m}**」模式（${PROMPTS.MODE_DESCRIPTIONS[m]}）。\n\n你可以直接输入数学分析问题，或在右侧「章节题库」中挑选深度核验母题 / MIT 18.01 全书 37 章分层练习。`
+        text: `**${m}** · ${PROMPTS.MODE_DESCRIPTIONS[m]}。\n\n输入问题，或从题库中选一道练习。`
       });
       saveMessages();
     }
@@ -547,6 +575,11 @@
   // ===== 右侧三 Tab =====
   function switchSideTab(tab) {
     state.sideTab = tab;
+    if (matchMedia('(max-width: 900px)').matches) {
+      document.querySelector('.workspace').classList.add('reading');
+      window.scrollTo({top:0,behavior:'instant'});
+    }
+    $('side-pane-'+tab).scrollTop = 0;
     document.querySelectorAll('[data-side-tab]').forEach(b => {
       b.classList.toggle('active', b.dataset.sideTab === tab);
     });
@@ -555,7 +588,10 @@
     });
     if (tab === 'guide') renderGuideDrawer(state.activeChapterId);
     if (tab === 'bank') renderBank();
-    if (tab === 'scratch') renderScratchPane();
+    if (tab === 'scratch') {
+      if (state.currentQuestion) {state.assisted=true;saveDraft();}
+      renderScratchPane();
+    }
   }
 
   // Tab 1: 站内学案伴读抽屉（含原生 SVG 插图与精确锚点）
@@ -563,7 +599,7 @@
     const sel = $('guide-chapter-select');
     if (!sel) return;
     sel.innerHTML = INDEX.chapters.map(c => {
-      const mark = c.verified ? ' ★核心核验' : (c.tier === 'ext' ? ' ·拓展' : '');
+      const mark = c.verified ? ' ·重点' : (c.tier === 'ext' ? ' ·拓展' : '');
       return `<option value="${c.id}">${esc(c.title)}${mark}</option>`;
     }).join('');
     sel.value = state.activeChapterId;
@@ -581,12 +617,13 @@
     if (sel && sel.value !== ch.id) sel.value = ch.id;
 
     const container = $('guide-drawer-content');
+    window.MathJax?.typesetClear?.([container]);
     const url = INDEX.guideBaseUrl + '#' + encodeURIComponent(ch.anchor);
     const tierBadge = ch.verified
-      ? '<span class="badge ok">★ 深度核验示范章</span>'
-      : (ch.tier === 'ext' ? '<span class="badge gold">MIT 18.01 学案拓展单元</span>' : '<span class="badge">全书白名单索引</span>');
+      ? '<span class="badge ok">重点章</span>'
+      : (ch.tier === 'ext' ? '<span class="badge gold">MIT 18.01 学案拓展单元</span>' : '<span class="badge">学案</span>');
 
-    const figsHTML = (ch.figs || []).slice(0, 3).map(fig => `
+    const figsHTML = (ch.figs || []).map(fig => `
       <div class="guide-fig-card">
         <img src="${fig.file}" alt="${esc(fig.caption)}" data-zoom-src="${fig.file}" loading="lazy">
         <div class="guide-fig-cap">${esc(fig.caption)}（点击放大）</div>
@@ -597,7 +634,7 @@
       : '';
 
     const pitsHTML = (ch.commonPitfalls || []).length
-      ? `<div class="guide-block"><h4>⚠️ 常见错误与辨析</h4><ul class="guide-list">${ch.commonPitfalls.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`
+      ? `<div class="guide-block"><h4>⚠️ 常见错误与辨析</h4><ul class="guide-list">${ch.commonPitfalls.map(p => `<li>${renderMarkdownHTML(p)}</li>`).join('')}</ul></div>`
       : '';
 
     const secLinksHTML = (ch.sections || []).slice(0, 8).map(s => {
@@ -612,16 +649,16 @@
           <div style="margin-top:4px">${tierBadge} <span class="hint">${esc(ch.unitShort)} · ${ch.exerciseCount} 题 · ${(ch.figs || []).length} 图</span></div>
         </div>
       </div>
-      <div class="guide-excerpt">${esc(ch.summary)}</div>
+      <div class="guide-excerpt">${renderMarkdownHTML(ch.summary)}</div>
       <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">
-        <a class="btn xs primary" href="${url}" target="_blank" rel="noopener" data-drawer-ext="${ch.id}">新标签全屏精读原文 ↗</a>
-        <button class="btn xs secondary" id="drawer-ask-chapter" type="button">围绕本章概念探究</button>
+        <a class="btn xs primary" href="${url}" target="_blank" rel="noopener" data-drawer-ext="${ch.id}">阅读学案原文 ↗</a>
+        <button class="btn xs secondary" id="drawer-ask-chapter" type="button">本章练习</button>
       </div>
       ${figsHTML}
       ${defsHTML}
       ${pitsHTML}
       <div class="guide-block">
-        <h4>🔖 精确小节锚点直达（已校验零死链）</h4>
+        <h4>相关小节</h4>
         <div class="section-links">${secLinksHTML}</div>
       </div>
     `;
@@ -641,24 +678,32 @@
     const askBtn = $('drawer-ask-chapter');
     if (askBtn) {
       askBtn.onclick = () => {
-        switchMode('概念探究', true);
-        $('input').value = `请围绕 MIT 18.01「${ch.title}」用五段式讲清楚核心定义、几何直观与最容易踩的坑，最后给我一个自测小问题。`;
-        $('input').focus();
+        if (ch.exerciseCount) openBank(ch.id);
+        else window.open(url,'_blank','noopener');
       };
+      if (!ch.exerciseCount) askBtn.remove();
     }
     typesetEl(container);
   }
 
-  // Tab 2: 真实双源题库（核验母题 + MIT 18.01 全书 336 题）
+  // Tab 2: 真实双源题库（核验母题 + MIT 18.01 全书 356 题）
+  function canCheck(item) {
+    return !!item.answer || ['ch13-transfer-rolle','ch01-cusp'].includes(item.id);
+  }
   function renderBank() {
     $('bank-src-core').className = 'btn xs ' + (state.bankSource === 'core' ? 'primary' : 'ghost');
     $('bank-src-guide').className = 'btn xs ' + (state.bankSource === 'guide' ? 'primary' : 'ghost');
 
+    $('bank-chapter').classList.toggle('hidden', state.bankSource !== 'guide');
+    $('bank-chapter').value = state.bankChapter;
+    $('bank-search').value = state.bankQuery;
+    $('level').value = state.level;
     const chipsEl = $('bank-chips');
     const topics = state.bankSource === 'core'
       ? ['全部', '中值定理', '极限与连续', '导数与微分', '泰勒公式', '学案拓展·积分与级数']
       : ['全部', '预备基础', '极限与微分', '微分应用', '积分基础', '积分技巧', '洛必达与级数'];
 
+    chipsEl.classList.toggle('hidden', state.bankSource === 'guide');
     if (!topics.includes(state.bankTopic)) state.bankTopic = '全部';
     chipsEl.innerHTML = topics.map(t => `<button type="button" class="${state.bankTopic === t ? 'active' : ''}" data-btopic="${t}">${t}</button>`).join('');
     chipsEl.querySelectorAll('[data-btopic]').forEach(b => {
@@ -671,28 +716,34 @@
 
     const pool = state.bankSource === 'core' ? BANK.CORE_QUESTIONS : BANK.getGuideExercises('ALL');
     const qStr = (state.bankQuery || '').trim().toLowerCase();
+    const chapterNumber = qStr.match(/^(?:ch|第)\s*(\d{1,2})\s*章?$/);
     const filtered = pool.filter(item => {
       const okTopic = state.bankTopic === '全部' || item.topic === state.bankTopic;
-      const okQ = !qStr
+      const okQ = chapterNumber ? item.chapterId==='ch'+Number(chapterNumber[1]) : !qStr
         || item.text.toLowerCase().includes(qStr)
         || item.code.toLowerCase().includes(qStr)
         || item.topic.toLowerCase().includes(qStr)
         || (item.chapterId && item.chapterId.toLowerCase().includes(qStr));
-      return okTopic && okQ;
+      return okTopic && okQ && (!$('check-only').checked || canCheck(item)) && (!state.level || item.diff === state.level)
+        && (!state.bankChapter || state.bankSource === 'core' || item.chapterId === state.bankChapter);
     });
 
+    state.filtered = filtered;
+    $('load-random').disabled = !filtered.length;
+    $('load-random').textContent = `随机抽题 (${filtered.length})`;
     const shown = filtered.slice(0, state.bankLimit);
     const listEl = $('bank-list');
+    window.MathJax?.typesetClear?.([listEl]);
     listEl.innerHTML = shown.map(item => `
       <div class="q-item">
         <div class="q-item-head">
           <span class="badge ${item.verified ? 'ok' : 'muted'}">${esc(item.code)} · ${esc(item.diff)}</span>
-          ${item.answer ? '<span class="badge gold">支持分离判分</span>' : '<span class="hint">步骤批改/引导</span>'}
+          ${canCheck(item) ? '<span class="badge gold">可核对结果</span>' : `<span class="hint">${item.minutes ? item.minutes + ' 分钟' : '推理题'}</span>`}
         </div>
-        <div class="q-item-text">${renderMarkdownHTML(item.text, null)}</div>
+        <div class="q-item-text">${renderMarkdownHTML(item.text.replace(/^【[^】]+】/,''), null)}</div>
         <div class="q-item-actions">
-          <button type="button" class="btn xs primary" data-pick-q="${item.id}">带入工作台</button>
-          <button type="button" class="btn xs ghost" data-preview-ch="${item.chapterId}">伴读 ${item.chapterId.toUpperCase()}</button>
+          <button type="button" class="btn xs primary" data-pick-q="${item.id}">开始练习</button>
+          <button type="button" class="btn xs ghost" data-preview-ch="${item.chapterId}">读学案</button>
         </div>
       </div>`).join('') || '<div class="hint">未找到匹配题目，请换个关键词试试。</div>';
 
@@ -722,6 +773,7 @@
   // Tab 3: 本题草稿与条件自查
   function renderScratchPane() {
     const el = $('scratch-content');
+    window.MathJax?.typesetClear?.([el]);
     if (!el) return;
     const q = state.currentQuestion;
     const draftKey = 'sx-v2-scratch-' + (q ? q.id : 'general');
@@ -757,7 +809,7 @@
           <div class="hint-step ${state.hintLevel >= 3 ? 'done' : ''}">H3 框架</div>
         </div>
       </div>
-      <h4 style="margin:0 0 6px;font-size:13.5px">本题草稿（跳学案原文绝不丢失）</h4>
+      <h4 style="margin:0 0 6px;font-size:13.5px">本题草稿（自动保存）</h4>
       <textarea id="scratchpad-ta" class="scratchpad" placeholder="在此暂存中间算式，跳去学案查定义后返回完好保留…">${esc(savedDraft)}</textarea>`;
 
       el.querySelectorAll('[data-cond-idx]').forEach(cb => {
@@ -776,71 +828,143 @@
   }
 
   // ===== 载入题目到工作台 =====
-  function loadQuestion(q, opts) {
-    state.currentQuestion = q;
-    state.hintLevel = 0;
-    state.activeTransferForWrongIdx = (opts && typeof opts.transferForWrongIdx === 'number') ? opts.transferForWrongIdx : null;
-    if (q.chapterId) state.activeChapterId = q.chapterId;
-
-    const faBox = $('final-answer-box');
-    const faInput = $('final-answer-input');
-    const faNote = $('final-answer-note');
-    faInput.value = '';
-    if (q.answer != null) {
-      faBox.classList.remove('hidden');
-      faNote.innerHTML = `已载入 <strong>${esc(q.code)}</strong>：自动判分<strong>仅读取上方最终答案栏</strong>，下方写推理草稿绝不误抓数字；留空则由 AI 引导/批改。`;
-    } else {
-      faBox.classList.add('hidden');
-    }
-
-    updateHintBtn();
-    showPage('chat');
-    renderGuideDrawer(state.activeChapterId);
-    renderScratchPane();
-
-    // 在对话框中插入一条温和的载题消息
-    activeMessages().push({
-      role: 'assistant',
-      text: `已载入题目 **${q.code}**（${q.topic}）：\n\n${q.text}\n\n${q.answer != null ? '请在上方「最终答案栏」填写你的最终结果，并在下方写出你的推理依据；若还不确定，可以直接发来你的第一步想法，我来一步步引导你。' : '本题为开放/证明题，请写出你的条件核对与推理过程；需要分步打分可直接切到「解答批改」模式。'}`,
-      boundQuestion: q
-    });
-    saveMessages();
-    paintChatlog();
-    $('input').focus();
+  function refreshHome() {
+    const due = state.wrong.filter(w => !['verified','self'].includes(w.status)).length;
+    $('due-count').textContent = due ? ' '+due : '';
+    const last = state.currentQuestion || BANK.findById(localStorage.getItem('sx-last'));
+    $('home-progress').innerHTML = (last ? `<button id="resume">继续上次的练习 · ${esc(last.code)} →</button>` : '<span>37 章学案　·　356 道分层练习　·　75 幅图解</span>')
+      + (due ? `<button id="due">待复习 ${due} 题 →</button>` : '');
+    if (last) $('resume').onclick = () => state.currentQuestion ? showPage('chat') : loadQuestion(last);
+    if (due) $('due').onclick = () => showPage('review');
   }
-
-  function unloadQuestion() {
-    state.currentQuestion = null;
-    state.activeTransferForWrongIdx = null;
-    state.hintLevel = 0;
-    $('final-answer-box').classList.add('hidden');
-    $('final-answer-input').value = '';
+  function emptyChat(){
+    if (state.currentQuestion) return '<div class="chat-empty">先写下第一步，卡住时可以点「提示」。</div>';
+    return `<div class="chat-empty"><strong>从哪一步开始？</strong><p>选一道练习，或输入关键词查找学案。</p>
+      <button class="btn secondary sm" data-start="ch02-1mcos">三角极限</button>
+      <button class="btn secondary sm" data-start="ch13-a1">中值定理</button>
+      <button class="btn secondary sm" data-book="">浏览题库</button></div>`;
+  }
+  function scrollReply(){
+    const el = $('chatlog');
+    const latest = el.lastElementChild;
+    if (latest) el.scrollTop = Math.min(el.scrollHeight, el.scrollTop + latest.getBoundingClientRect().top - el.getBoundingClientRect().top - 12);
+  }
+  // 尖点辨析题可分项核对，开放推理仍由学生自查或交给模型。
+  function conceptCheck(q){
+    const el = $('concept-check');
+    if (!['ch13-transfer-rolle','ch01-cusp'].includes(q?.id)) {
+      el.innerHTML = '';
+      return;
+    }
+    const verdicts = q.id==='ch13-transfer-rolle' ? ['能用罗尔定理','不能用罗尔定理'] : ['连续且可导','连续但不可导','不连续'];
+    const fields = [['左导数',['−1','0','1']],['右导数',['−1','0','1']],['结论',verdicts]];
+    el.innerHTML = fields.map(([label,choices])=>`<select aria-label="${label}"><option value="">${label}</option>${choices.map(c=>`<option>${c}</option>`).join('')}</select>`).join('');
+    const saved = state.drafts[draftKey()]?.choice;
+    [...el.children].forEach((field,i)=>{field.value=saved?.[i] || '';field.onchange=saveDraft;});
+  }
+  function choices(){
+    return [...$('concept-check').children].map(e=>e.value);
+  }
+  function updateComposer(){
+    const q = state.currentQuestion;
+    const local = API.getStatus().mode === 'offline';
+    $('send').textContent = local ? (q ? (q.answer || choices().length ? '核对结果' : '提交自查') : '查学案') : '发送';
+    $('input').placeholder = q ? (local ? '写下你的推理过程，提交后可对照解法…' : '写下推理、疑问或需要批改的步骤…') : (local ? '输入关键词，如「隐函数求导」，查找对应学案…' : '输入你的问题或解题过程…');
+    document.querySelector('.quick-row').classList.toggle('hidden', !q);
+    $('collect').textContent = state.wrong.some(w=>w.questionId===q?.id) ? '查看错题本' : '加入错题本';
+  }
+  function openBank(chapter='',query=''){
+    $('check-only').checked=false;
+    Object.assign(state,{bankChapter:chapter,bankQuery:query,bankSource:'guide',bankTopic:'全部',bankLimit:12,level:''});
+    showPage('chat');
+    switchSideTab('bank');
+  }
+  function draftKey(){ return state.currentQuestion?.id || 'general'; }
+  function saveDraft(){
+    state.drafts[draftKey()] = {transfer:state.activeTransferId,choice:choices(),input:$('input').value, final:$('final-answer-input').value, hint:state.hintLevel, assisted:state.assisted};
+    try {localStorage.setItem('sx-drafts',JSON.stringify(state.drafts));} catch {}
+  }
+  function restoreDraft(){
+    conceptCheck(state.currentQuestion);
+    const d = state.drafts[draftKey()] || {};
+    $('input').value = d.input || '';
+    $('final-answer-input').value = d.final || '';
+    state.hintLevel = d.hint || 0;
+    state.assisted = !!d.assisted;
     updateHintBtn();
+  }
+  function loadQuestion(q, opts={}) {
+    if (!q || state.isStreaming) return;
+    saveDraft();
+    state.currentQuestion = q;
+    state.activeTransferId = opts.transferId || (!opts.fresh && state.drafts[q.id]?.transfer) || null;
+    state.activeChapterId = q.chapterId;
+    state.pendingFiles = [];
+    renderAttachmentChips();
+    localStorage.setItem('sx-last',q.id);
+    if (opts.fresh) {
+      delete state.drafts[q.id];
+      delete state.checkedConditions[q.id];
+      state.messagesByMode['q-'+q.id] = [];
+      saveMessages();
+    }
+    restoreDraft();
+    $('question').classList.remove('hidden');
+    window.MathJax?.typesetClear?.([$('question')]);
+    $('question').innerHTML = `<div class="q-line"><strong>${esc(q.code)} · ${esc(q.diff)}${q.minutes ? ' · 约 '+q.minutes+' 分钟' : ''}${state.activeTransferId ? ' · 换题检验' : ''}</strong><button class="btn xs ghost" id="unload-q-btn">退出本题</button></div><div>${renderMarkdownHTML(q.text.replace(/^【[^】]+】/,''))}</div>`;
+    $('unload-q-btn').onclick = unloadQuestion;
+    $('final-answer-box').classList.toggle('hidden', !q.answer);
+    const fields = {
+      'ch02-ex11':'填补定义的 a 值','ch02-x2sin':'填零点处的导数',
+      'ch08-ex81':'填线性近似值','ch08-ex83':'填线性近似值','guide-ch8-a2':'填线性近似值','guide-ch8-a3':'填一阶近似值',
+      'guide-ch13-a2':'填中值点 c','ch13-a1':'填中值点 c','ch13-a2':'填中值点 c'
+    };
+    $('final-answer-input').placeholder = fields[q.twin || q.id] || (q.kind === 'numeric' ? '填最终数值或分数' : '填最终表达式');
+    $('return-banner').classList.add('hidden');
+    updateComposer();
+    showPage('chat');
+    typesetEl($('question'));
+    if (state.sideTab !== 'guide') {
+      state.sideTab = 'guide';
+      document.querySelectorAll('[data-side-tab]').forEach(b=>b.classList.toggle('active',b.dataset.sideTab==='guide'));
+      ['guide','bank','scratch'].forEach(t=>$('side-pane-'+t).classList.toggle('hidden',t!=='guide'));
+    }
+    $('side-pane-guide').scrollTop=0;
+    saveDraft();
+  }
+  function unloadQuestion() {
+    if (state.isStreaming) return;
+    saveDraft();
+    state.currentQuestion = null;
+    localStorage.removeItem('sx-last');
+    state.activeTransferId = null;
+    state.pendingFiles = [];
+    renderAttachmentChips();
+    $('question').classList.add('hidden');
+    $('final-answer-box').classList.add('hidden');
+    restoreDraft();
+    updateComposer();
+    refreshHome();
     renderScratchPane();
+    paintChatlog();
   }
 
   function updateHintBtn() {
     const b = $('hint-btn');
     if (!b) return;
     if (state.hintLevel >= 3) {
-      b.textContent = '💡 提示已达 H3（完整框架）';
+      b.textContent = '重看提示';
     } else {
-      b.textContent = `💡 分层提示 (H${state.hintLevel + 1}/3)`;
+      b.textContent = `提示 ${state.hintLevel + 1}/3`;
     }
   }
 
   function triggerNextHint() {
     const q = state.currentQuestion;
-    if (state.hintLevel >= 3) {
-      activeMessages().push({
-        role: 'assistant',
-        text: '已经推进到 **H3 完整框架**。请先按框架写出你的第一步；如果想检验完整过程，可以切换到「**解答批改**」模式提交，我会按步骤给分。'
-      });
-      saveMessages();
-      paintChatlog();
-      return;
-    }
-    state.hintLevel++;
+    if (!q || state.isStreaming) return;
+    state.hintLevel = state.hintLevel % 3 + 1;
+    state.assisted = true;
+    saveDraft();
     const hints = (q && q.hints) || [
       'H1 方向：先明确题目涉及的核心定义或定理，列出所有已知条件与区间范围。',
       'H2 关键步：检验每一条定理前提是否满足，再写出最核心的一步变形或等式。',
@@ -849,7 +973,7 @@
     activeMessages().push({
       role: 'assistant',
       text: `**分层提示 H${state.hintLevel}/3**${q ? `（${q.code}）` : ''}\n\n${hints[state.hintLevel - 1]}`,
-      boundQuestion: q || null
+      isOffline: true
     });
     saveMessages();
     paintChatlog();
@@ -870,23 +994,26 @@
       answer: String(userAnswer || ''),
       standard: q && q.answer ? q.answer.join(' / ') : null,
       tag: tag || '最终结论与标准不匹配',
-      transferId: q && q.transferId ? q.transferId : 'ch13-transfer-rolle',
+      transferId: q ? nextQuestion(q)?.id : null,
       status: 'new', // 'new' -> 'read' (已回读) -> 'verified' (通过迁移检验才已复核!)
       time: new Date().toLocaleString('zh-CN')
     };
     state.wrong = [item, ...state.wrong.filter(x => x.question !== item.question)].slice(0, 40);
     saveWrong();
+    updateComposer();
+    refreshHome();
   }
 
   function renderReviewPage() {
     const container = $('review-container');
+    window.MathJax?.typesetClear?.([container]);
     if (!container) return;
     const total = state.records.length;
     const correct = state.records.filter(r => r.correct).length;
     const acc = total ? Math.round((correct / total) * 100) + '%' : '—';
     const verifiedCount = state.wrong.filter(w => w.status === 'verified').length;
 
-    const topics = ['中值定理', '极限与连续', '导数与微分', '泰勒公式', '学案拓展·积分与级数'];
+    const topics = [...new Set(state.records.map(r=>r.topic))];
     const byTopic = topics.map(t => {
       const list = state.records.filter(r => r.topic === t);
       const ok = list.filter(r => r.correct).length;
@@ -895,53 +1022,57 @@
 
     const diagHTML = `<div class="diagnosis">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <strong style="font-family:var(--font-serif);font-size:17px;color:var(--ink-strong)">学习诊断图谱</strong>
-        <span class="hint">统计仅基于当前浏览器本地记录</span>
+        <strong style="font-family:var(--font-serif);font-size:17px;color:var(--ink-strong)">练习记录</strong>
+        <span class="hint">仅统计可判定的提交，重复作答分别计次，最多保留 200 次</span>
       </div>
       <div class="stat-row">
-        <div class="stat-box"><b>${acc}</b><span>综合正确率</span></div>
-        <div class="stat-box"><b>${total}</b><span>累计作答/批改</span></div>
+        <div class="stat-box"><b>${acc}</b><span>结果正确率</span></div>
+        <div class="stat-box"><b>${total}</b><span>有效提交</span></div>
         <div class="stat-box"><b>${state.wrong.length}</b><span>错题归档数</span></div>
-        <div class="stat-box"><b style="color:var(--ok)">${verifiedCount} / ${state.wrong.length}</b><span>迁移已复核</span></div>
+        <div class="stat-box"><b style="color:var(--ok)">${verifiedCount} / ${state.wrong.length}</b><span>换题通过</span></div>
       </div>
       ${byTopic.length ? byTopic.map(x => `
         <div class="topicbar">
           <span>${esc(x.topic)}</span>
           <div class="bar"><span style="width:${x.mastery}%"></span></div>
           <b>${x.mastery}%</b>
-        </div>`).join('') : '<div class="hint">做完几道核验题或完成一次解答批改后，这里会自动绘出各模块掌握度进度条。</div>'}
+        </div>`).join('') : '<div class="hint">完成可核对结果的练习后，这里会显示各知识点的作答正确率。</div>'}
     </div>`;
 
     if (!state.wrong.length) {
-      container.innerHTML = diagHTML + `<div class="card"><div class="hint" style="font-size:14px">目前暂无错题记录。你可以去智能工作台试做「第 13 章 A1」（例如先故意填 <code>c=6</code> 体验防抓数误判与错题归档闭环）。</div></div>`;
+      container.innerHTML = diagHTML + `<div class="card"><div class="hint" style="font-size:14px">还没有错题。做题时可以手动收藏，数值核对出错也会自动收录。</div><button class="btn primary sm" id="try-one">练一道极限题 →</button></div>`;
+      $('try-one').onclick = () => loadQuestion(BANK.findById('ch02-1mcos'));
       return;
     }
 
     const listHTML = state.wrong.map((w, idx) => {
       const statusBadge = w.status === 'verified'
-        ? '<span class="badge ok">✓ 已复核（迁移检验通过）</span>'
-        : (w.status === 'read'
-          ? '<span class="badge gold">📖 已回读（待完成迁移检验）</span>'
-          : '<span class="badge danger">● 待回读与迁移</span>');
+        ? '<span class="badge ok">换题通过</span>'
+        : w.status === 'self' ? '<span class="badge">已自评</span>'
+        : w.status === 'read' ? '<span class="badge gold">已看学案</span>'
+        : '<span class="badge danger">待复习</span>';
       const guideUrl = INDEX.guideBaseUrl + '#' + encodeURIComponent(w.sourceAnchor || w.chapterId || 'ch13');
       return `<div class="wrong-card ${w.status}">
         <div class="wrong-top">
           <div><strong>${esc(w.code)}</strong> · <span class="badge muted">${esc(w.tag)}</span></div>
           ${statusBadge}
         </div>
-        <div style="font-size:14px;margin:6px 0">${renderMarkdownHTML(w.question, null)}</div>
-        <div class="hint" style="font-size:13px">你的原答：${esc(w.answer)}${w.standard ? ` ｜ 参考结论：${esc(w.standard)}` : ''}</div>
-        <div class="hint" style="margin-top:4px">记录时间：${esc(w.time)}${w.verifiedAt ? ` ｜ 复核通过：${esc(w.verifiedAt)}` : ''}</div>
+        <div style="margin:10px 0">${renderMarkdownHTML(w.question)}</div>
+        <details><summary>查看上次作答</summary><div class="previous">${esc(w.answer || '未填写')}</div></details>
+        <div class="hint">${esc(w.time)}</div>
         <div class="wrong-actions">
-          <button type="button" class="btn xs secondary" data-w-drawer="${idx}">站内伴读对应学案</button>
-          <a class="btn xs ghost" href="${guideUrl}" target="_blank" rel="noopener" data-w-ext="${idx}">新标签回看原文 ↗</a>
-          <button type="button" class="btn xs primary" data-w-transfer="${idx}">去做迁移检验题 →</button>
-          ${w.status !== 'verified' ? `<button type="button" class="btn xs ghost" data-w-mark-ok="${idx}">我已独立完成迁移验证 ✓</button>` : ''}
-        </div>
-      </div>`;
-    }).join('');
-
-    container.innerHTML = diagHTML + listHTML;
+          <button class="btn sm primary" data-redo="${idx}">重做原题</button>
+          <button type="button" class="btn sm secondary" data-w-drawer="${idx}">读学案</button>
+          <a class="btn sm ghost" href="${guideUrl}" target="_blank" rel="noopener" data-w-ext="${idx}">原文 ↗</a>
+          <button class="btn sm secondary" data-w-transfer="${idx}">换题检验 →</button>
+          ${w.status !== 'verified' ? `<button class="btn sm ghost" data-w-mark-ok="${idx}">${w.status==='self'?'恢复待复习':'自评已掌握'}</button>` : ''}
+        </div></div>`;
+    });
+    container.innerHTML = diagHTML + listHTML.join('');
+    container.querySelectorAll('[data-redo]').forEach(b => b.onclick = () => {
+      const w = state.wrong[Number(b.dataset.redo)];
+      loadQuestion(BANK.findById(w.questionId), {fresh:true});
+    });
 
     container.querySelectorAll('[data-w-drawer]').forEach(b => {
       b.onclick = () => {
@@ -969,10 +1100,10 @@
         const idx = Number(b.dataset.wTransfer);
         const w = state.wrong[idx];
         if (!w) return;
-        const tq = BANK.findById(w.transferId) || BANK.findById('ch13-transfer-rolle');
+        const tq = nextQuestion(BANK.findById(w.questionId));
         if (tq) {
           switchMode('引导式解题', true);
-          loadQuestion(tq, { transferForWrongIdx: idx });
+          loadQuestion(tq, {transferId:w.id, fresh:true});
         }
       };
     });
@@ -980,8 +1111,8 @@
       b.onclick = () => {
         const w = state.wrong[Number(b.dataset.wMarkOk)];
         if (!w) return;
-        w.status = 'verified';
-        w.verifiedAt = new Date().toLocaleString('zh-CN');
+        w.status = w.status === 'self' ? 'new' : 'self';
+        refreshHome();
         saveWrong();
         renderReviewPage();
       };
@@ -994,6 +1125,7 @@
     const tabsEl = $('unit-tabs');
     const gridEl = $('chapter-grid');
     if (!tabsEl || !gridEl) return;
+    window.MathJax?.typesetClear?.([gridEl]);
 
     tabsEl.innerHTML = UNITS.map(u => `<button type="button" class="unit-tab ${state.navUnit === u.id ? 'active' : ''}" data-unit="${u.id}">${u.label}</button>`).join('');
     tabsEl.querySelectorAll('[data-unit]').forEach(b => {
@@ -1003,11 +1135,16 @@
       };
     });
 
-    const list = INDEX.chapters.filter(c => state.navUnit === 'ALL' || c.unitId === state.navUnit);
+    const term = $('chapter-search').value.trim().toLowerCase();
+    const chapterNo = term.match(/^(?:ch|第)?\s*(\d{1,2})\s*章?$/);
+    const list = INDEX.chapters.filter(c => (state.navUnit === 'ALL' || c.unitId === state.navUnit) &&
+      (!term || (chapterNo ? c.chapter===Number(chapterNo[1]) :
+        [c.title,...c.keyDefinitions,...c.sections.map(s=>s.title), ...Object.values(c.exercises).flat().map(x=>x.text)].join(' ').toLowerCase().includes(term))));
+    $('result-count').textContent = `找到 ${list.length} 章`;
     gridEl.innerHTML = list.map(ch => {
       const url = INDEX.guideBaseUrl + '#' + encodeURIComponent(ch.anchor);
       const badge = ch.verified
-        ? '<span class="badge ok">★ 深度核验示范章</span>'
+        ? '<span class="badge ok">重点章</span>'
         : (ch.tier === 'ext' ? '<span class="badge gold">学案拓展单元</span>' : '<span class="badge">核心重点区</span>');
       return `<article class="chapter-card ${ch.tier === 'ext' ? 'ext' : ''}">
         <div class="chapter-card-meta">
@@ -1015,10 +1152,10 @@
           <span class="hint">${ch.exerciseCount} 题 · ${(ch.figs || []).length} 图</span>
         </div>
         <h3>${esc(ch.title)}</h3>
-        <p>${esc(ch.summary)}</p>
+        <p>${renderMarkdownHTML(ch.summary)}</p>
         <div class="chapter-card-actions">
-          <button type="button" class="btn xs primary" data-nav-drawer="${ch.id}">工作台伴读</button>
-          <button type="button" class="btn xs secondary" data-nav-ask="${ch.id}">概念探究</button>
+          <button type="button" class="btn xs primary" data-nav-drawer="${ch.id}">读学案</button>
+          ${ch.exerciseCount ? `<button class="btn sm secondary" data-nav-ask="${ch.id}">本章练习</button>` : ''}
           <a class="btn xs ghost" href="${url}" target="_blank" rel="noopener">学案原文 ↗</a>
         </div>
       </article>`;
@@ -1036,12 +1173,11 @@
         const ch = INDEX.chapters.find(c => c.id === b.dataset.navAsk);
         if (!ch) return;
         state.activeChapterId = ch.id;
-        switchMode('概念探究', true);
-        $('input').value = `请结合 MIT 18.01「${ch.title}」，按五段式帮我梳理本章核心概念、几何直观与常见误区，并出一个自测小问题。`;
-        renderGuideDrawer(ch.id);
-        $('input').focus();
+        const hit = Object.values(ch.exercises).flat().some(x=>x.text.toLowerCase().includes(term));
+        openBank(ch.id, term && hit && !chapterNo ? term : '');
       };
     });
+    if (!list.length) gridEl.innerHTML = '<p>没有匹配的章节，请换个关键词或切换到「全部」。</p>';
     typesetEl(gridEl);
   }
 
@@ -1117,7 +1253,7 @@
       try {
         const parsed = await processFile(f, status.visionSupported);
         if (parsed.kind === 'image' && !status.visionSupported) {
-          showReturnBanner(`已暂存图片「${f.name}」。发送前请在「API 设置」连接支持图片的模型。`);
+          showReturnBanner(`已暂存图片「${f.name}」。发送前请在「AI 设置」连接支持图片的模型。`);
         }
         if (parsed.kind === 'pdf' && !parsed.text && !parsed.images.length) {
           showReturnBanner(`PDF「${f.name}」未提取到文字。连接视觉模型后请重新上传，或手动输入题干。`);
@@ -1149,14 +1285,84 @@
   }
 
   // ===== 核心发送 + 分离判分 + SSE 流式输出 =====
+  function nextQuestion(q) {
+    if (!q) return null;
+    if (q.transferId) return BANK.findById(q.transferId);
+    const pool = BANK.getGuideExercises(q.chapterId);
+    return pool[(pool.findIndex(x=>x.id===q.id)+1)%pool.length];
+  }
+  function localReply(text) {
+    activeMessages().push({role:'assistant',text,isOffline:true});
+    saveMessages();
+    paintChatlog();
+    updateComposer();
+  }
+  function reference(q) {
+    if (q.solution) return q.solution;
+    const points = q.conditions.map((line,i)=>`${i+1}. ${line}`).join('\n');
+    const extra = {
+      'ch13-a1': '解方程得 $c=3$，满足 $1<c<5$。代回 $f\\prime(3)=6$，与割线斜率相等。',
+      'ch13-a2': '因此 $c=1$，它在 $(0,2)$ 内。',
+      'ch13-transfer-rolle': '内部有一个不可导点，所以不能应用罗尔定理。其余点的导数只能取 $-1$ 或 $1$，没有水平切线。',
+      'ch02-e-limit': '由自然常数的定义，极限为 $e$。',
+      'ch02-1mcos': '写成 $\\frac12(\\frac{\\sin(x/2)}{x/2})^2$，括号内趋于 $1$。',
+      'k01-eps-n': '若要求 $N$ 为自然数，就取 $\\lceil1/\\varepsilon\\rceil$。'
+    };
+    return points + (extra[q.id] ? '\n'+extra[q.id] : '');
+  }
+  function showSolution() {
+    if (!state.currentQuestion || state.isStreaming) return;
+    state.assisted=true;
+    saveDraft();
+    localReply('**'+(state.currentQuestion.solution ? '学案参考解法' : '解题要点')+'**\n\n'+reference(state.currentQuestion));
+  }
+  function verifyTransfer() {
+    const item = state.wrong.find(w=>w.id===state.activeTransferId);
+    if (!item || state.assisted) return false;
+    item.status='verified';
+    item.verifiedAt=new Date().toLocaleString('zh-CN');
+    state.activeTransferId=null;
+    saveDraft();
+    saveWrong(); refreshHome();
+    return true;
+  }
+  function feedback(q, evaluation) {
+    if (evaluation.status === 'correct') {
+      const passed = verifyTransfer();
+      if(choices().length) return '**判断正确。** 左右导数不同，所以函数在零点不可导。'+(passed?'已记录换题通过。':'');
+      return '**最终结果正确。** '+ (passed ? '已记录换题通过。' : '这里只核对了结果，推导请对照解法。')+
+        ((q.twin || q.id)==='ch13-a1' ? '\n\n代回可知 $f\\prime(3)=6$。再检查一下，是否写明了闭区间连续、开区间可导？' : '');
+    }
+    if (evaluation.status === 'wrong') {
+      const value = GRADER.parseSingleNumber(evaluation.extracted);
+      let tip = q.hints[0];
+      if ((q.twin || q.id)==='ch13-a1' && value===6) tip='你填的 $6$ 是割线斜率。题目要找横坐标 $c$，它必须在 $(1,5)$ 内。试着让 $f\\prime(c)=6$，再解出 $c$。';
+      if (q.id==='k03-taylor-sinx' && Math.abs(value-1/6)<1e-10) tip='检查三次项的符号。$\\sin x$ 的三阶导数在零点取什么值？';
+      return '**结果还需检查，已加入错题本。**\n\n'+tip;
+    }
+    if (q.answer) return '**暂未判分。** 本地只核对最终答案栏里的数值、分数或已收录的表达式。请检查填写方式，也可以点「看解法」自行比对。';
+    return '**已保存你的作答。** 开放题请对照下方要点，找出自己第一处不同的推理。此次自查不计分。\n\n'+reference(q);
+  }
+
   async function send() {
     if (state.isStreaming) return;
+    if (API.getStatus().mode==='checking') {showReturnBanner('正在检查连接，请稍后再试。');return;}
     const inp = $('input');
     const faInp = $('final-answer-input');
-    const processText = inp.value.trim();
+    const selection = choices();
+    const hasSelection = selection.some(Boolean);
+    if (hasSelection && !selection.every(Boolean)) {
+      $('concept-check').querySelector('select:has(option:checked[value=""])')?.focus();
+      showReturnBanner('请补齐左导数、右导数和结论。');
+      return;
+    }
+    $('return-banner').classList.add('hidden');
+    const processText = [hasSelection ? `左导数 ${selection[0]}，右导数 ${selection[1]}，${selection[2]}` : '',inp.value.trim()].filter(Boolean).join('\n');
     const finalAns = state.currentQuestion && state.currentQuestion.answer != null ? faInp.value.trim() : '';
 
     if (!processText && !finalAns && !state.pendingFiles.length) {
+      if (selection.length) { $('concept-check').firstElementChild.focus(); return; }
+      if (state.currentQuestion?.answer) { faInp.focus(); return; }
       inp.focus();
       return;
     }
@@ -1167,9 +1373,22 @@
       processText
     ].filter(Boolean).join('\n');
 
+    const local = API.getStatus().mode === 'offline';
+    if (local && !q) {
+      const matches = PROMPTS.matchGuideChapters(processText,null);
+      const ch = matches[0] || INDEX.chapters.find(c=>c.title.includes(processText));
+      activeMessages().push({role:'user',text:processText});
+      inp.value=''; saveDraft();
+      if (ch) {
+        state.activeChapterId=ch.id;
+        activeMessages().push({role:'assistant',isOffline:true,text:`**${ch.title}**\n\n${ch.summary}\n\n这是本地学案摘要。需要针对你的问题讲解时，请连接 AI。\n[REF:${ch.id}]`});
+        saveMessages();paintChatlog();renderGuideDrawer(ch.id);
+      } else localReply('本地学案中没有找到对应内容。可以换个关键词，如「极限」「中值定理」，也可以连接 AI 后提问。');
+      return;
+    }
     const atts = state.pendingFiles.slice();
     if (atts.some(a => a.kind === 'image' || a.images?.length) && !API.getStatus().visionSupported) {
-      showReturnBanner('当前通道无法读取图片。请在「API 设置」连接视觉模型，或移除图片后发送文字题干。');
+      showReturnBanner('当前通道无法读取图片。请在「AI 设置」连接视觉模型，或移除图片后发送文字题干。');
       return;
     }
     if (atts.some(a => a.kind === 'pdf' && !a.text && !a.images.length)) {
@@ -1190,34 +1409,23 @@
     });
     saveMessages();
 
-    // 2. 分离式答案判分（绝不整段抓数误判！）
-    let sepEval = null;
-    if (q && (finalAns || processText)) {
-      sepEval = GRADER.evaluateSeparatedAnswer(q, finalAns, processText);
-      if (sepEval.status === 'wrong') {
-        recordWrongItem(q, finalAns || sepEval.extracted || processText, '最终结论与标准不匹配');
-        logRecord(q.topic, false, '结论不匹配');
-        activeMessages().push({
-          role: 'assistant',
-          text: `🔍 **分离判分反馈（防抓数误判）**：${sepEval.reason}\n\n已将该题归档至「错题与迁移」并绑定对应学案章节；接下来由助教针对你的推理步骤进一步引导：`,
-          boundQuestion: q
-        });
-      } else if (sepEval.status === 'correct') {
-        logRecord(q.topic, true, '');
-        // 若正在做某错题的迁移检验题，自动点亮该错题“已复核”！
-        if (state.activeTransferForWrongIdx !== null && state.wrong[state.activeTransferForWrongIdx]) {
-          state.wrong[state.activeTransferForWrongIdx].status = 'verified';
-          state.wrong[state.activeTransferForWrongIdx].verifiedAt = new Date().toLocaleString('zh-CN');
-          saveWrong();
-          state.activeTransferForWrongIdx = null;
-        }
-        activeMessages().push({
-          role: 'assistant',
-          text: `✅ **分离判分反馈**：${sepEval.reason}\n\n（注：数值/表达式一致不代表推理无瑕疵，下面助教会继续帮你核对定理条件与过程严谨性。）`,
-          boundQuestion: q
-        });
-      }
-      saveMessages();
+    saveDraft();
+    const sepEval = q && finalAns ? GRADER.evaluateSeparatedAnswer(q,finalAns,'') : {status:'route_ai'};
+    if (hasSelection) {
+      const verdict = q.id==='ch13-transfer-rolle' ? '不能用罗尔定理' : '连续但不可导';
+      sepEval.status = selection.join() === ['−1','1',verdict].join() ? 'correct' : 'wrong';
+    }
+    const graded = ['wrong','correct'].includes(sepEval.status);
+    if (graded) {
+      const wrong = sepEval.status==='wrong';
+      const tag = (q.twin || q.id)==='ch13-a1' && GRADER.parseSingleNumber(finalAns)===6 ? '混淆斜率与横坐标' : '结果不符';
+      if (wrong) recordWrongItem(q,combinedUserDisplay,tag);
+      logRecord(q.topic,!wrong,wrong?tag:'');
+    }
+    if (local || graded) {
+      if ((local && !q.answer && !graded) || sepEval.status==='wrong') {state.assisted=true; saveDraft();}
+      localReply(feedback(q,sepEval));
+      if (local) return;
     }
 
     // 3. 匹配白名单学案章节并同步右侧伴读抽屉
@@ -1281,34 +1489,23 @@
         assistantMsg.text += `\n\n> ℹ️ 说明：当前通道为纯文本模型，未发送图片附件（${res.skippedImages.join('、')}）；如需识图请切换支持视觉的自定义 API。`;
       }
 
-      // 若是解答批改模式，自动提取 Rubric 得分记入学习诊断
-      if (state.mode === '解答批改') {
+      // 同一次提交只统计一次。矛盾评分或无合计的表格不参与学习记录。
+      if (state.mode === '解答批改' && !graded && q && processText) {
         const audit = GRADER.auditRubricConsistency(assistantMsg.text);
-        if (audit && audit.total > 0) {
-          const topic = q ? q.topic : (matchedChapters[0] ? matchedChapters[0].unitShort : '综合练习');
-          logRecord(topic, audit.got / audit.total >= 0.6, audit.firstDeductStep ? audit.firstDeductStep.step : '');
-          if (audit.got / audit.total < 0.8 && q) {
-            recordWrongItem(q, combinedUserDisplay, audit.firstDeductStep ? `首错：${audit.firstDeductStep.step}` : '步骤扣分');
-          }
+        if (audit?.consistent && audit.total>0) {
+          const full = audit.got === audit.total;
+          logRecord(q.topic,full,audit.firstDeductStep?.step || '');
+          if (!full) { state.assisted = true;saveDraft();recordWrongItem(q,combinedUserDisplay,'步骤扣分'); }
+          else if (verifyTransfer()) assistantMsg.text+='\n\n换题检验已通过。';
         }
       }
-      // 若正在做开放型迁移检验题且 AI 回复肯定通过，提示可标记已复核
-      if (state.activeTransferForWrongIdx !== null && q && q.kind === 'open') {
-        if (/正确|成立|通过|很好地指出|准确指出/.test(assistantMsg.text) && !/不对|错误|尚不完整/.test(assistantMsg.text)) {
-          state.wrong[state.activeTransferForWrongIdx].status = 'verified';
-          state.wrong[state.activeTransferForWrongIdx].verifiedAt = new Date().toLocaleString('zh-CN');
-          saveWrong();
-          state.activeTransferForWrongIdx = null;
-        }
-      }
-
-      $('status-tag').textContent = assistantMsg.isOffline ? '离线示例' : '已完成';
+      $('status-tag').textContent = '已完成';
     } catch (e) {
       if (e.name === 'AbortError') {
         assistantMsg.text = (assistantMsg.text || '') + '\n\n*（已手动停止生成）*';
         $('status-tag').textContent = '已停止';
       } else {
-        assistantMsg.text = `⚠️ **请求未成功**：${e.message}\n\n你可以检查右上角「API 设置」中的 Key/代理地址，或清空自定义 Key 切换回演示模式。`;
+        assistantMsg.text = `⚠️ **请求未成功**：${String(e.message).replace(/sk-[a-z0-9_-]+/ig,"[已隐藏]")}\n\n你可以检查右上角「AI 设置」中的 Key/代理地址，或清空自定义 Key 切换回本地练习。`;
         $('status-tag').textContent = '连接异常';
       }
     } finally {
@@ -1334,9 +1531,9 @@
 
   function exportChat() {
     const msgs = activeMessages();
-    if (!msgs.length) return;
+    if (!msgs.length && !state.currentQuestion) { showReturnBanner('还没有可导出的对话。'); return; }
     const lines = [
-      `# 数分智学伴 V2 · ${state.mode} 对话记录`,
+      `# 数分智学伴 · ${state.mode} 对话记录`, state.currentQuestion?.text || "",
       '',
       `- 导出时间：${new Date().toLocaleString('zh-CN')}`,
       `- 消息数：${msgs.length}`,
@@ -1359,7 +1556,7 @@
       ''
     ];
     state.wrong.forEach((w, i) => {
-      const st = w.status === 'verified' ? '已复核' : (w.status === 'read' ? '已回读' : '待回读');
+      const st = w.status === 'verified' ? '已复核' : w.status==='self' ? '已自评' : (w.status === 'read' ? '已回读' : '待回读');
       const url = INDEX.guideBaseUrl + '#' + encodeURIComponent(w.sourceAnchor || w.chapterId || 'ch13');
       lines.push(`### ${i + 1}. [${st}] ${w.code}（${w.tag}）`);
       lines.push(`- 题目：${w.question}`);
@@ -1372,15 +1569,23 @@
 
   // ===== 弹窗与公共机清除 =====
   function openSettings() {
+    document.querySelector('main').inert=true;
+    document.querySelector('header').inert=true;
     $('set-proxy').value = state.settings.proxyUrl;
     $('set-key').value = state.settings.apiKey;
     $('set-base').value = state.settings.apiBase;
     $('set-model').value = state.settings.apiModel;
     $('set-vision').checked = state.settings.apiVision;
     $('settings-modal').classList.remove('hidden');
+    $('set-close').focus();
   }
   function closeSettings() {
+    if ($('settings-modal').classList.contains('hidden')) return;
     $('settings-modal').classList.add('hidden');
+    document.querySelector('main').inert=false;
+    document.querySelector('header').inert=false;
+    $('set-key').value='';
+    $('settings-btn').focus({preventScroll:true});
   }
   async function saveSettings() {
     const proxy = $('set-proxy').value.trim().replace(/\/+$/, '');
@@ -1393,7 +1598,8 @@
     }
     state.settings = { proxyUrl: proxy, apiKey: key, apiBase: base, apiModel: model, apiVision };
     localStorage.setItem('sx-proxy-url', proxy);
-    localStorage.setItem('sx-api-key', key);
+    sessionStorage.setItem('sx-api-key', key);
+    localStorage.removeItem('sx-api-key');
     localStorage.setItem('sx-api-base', base);
     localStorage.setItem('sx-api-model', model);
     localStorage.setItem('sx-api-vision', String(apiVision));
@@ -1402,6 +1608,7 @@
   }
   function wipeAllLocalData() {
     if (!confirm('确定清除当前浏览器中保存的个人 API Key、对话记录、错题本和草稿吗？（适用于公共电脑离开前）')) return;
+    sessionStorage.removeItem('sx-api-key');
     Object.keys(localStorage).forEach(k => {
       if (k.startsWith('sx-')) localStorage.removeItem(k);
     });
@@ -1456,7 +1663,34 @@
     $('set-wipe-all').onclick = wipeAllLocalData;
     $('settings-modal').onclick = e => { if (e.target === $('settings-modal')) closeSettings(); };
 
-    $('hero-start').onclick = () => switchMode('引导式解题');
+    $('hero-start').onclick = () => {
+      if (API.getStatus().mode === 'offline') return search('');
+      unloadQuestion(); switchMode('引导式解题',true);
+      $('input').focus({preventScroll:true});
+    };
+    function search(term){
+      $('chapter-search').value=term;
+      state.navUnit='ALL';
+      showPage('nav');
+    }
+    $('search-form').onsubmit = e => {e.preventDefault(); search($('home-search').value);};
+    $('chapter-search').oninput=renderChapterGrid;
+    document.querySelectorAll('[data-find]').forEach(b=>b.onclick=()=>search(b.dataset.find));
+    document.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>switchSideTab(b.dataset.pane));
+    document.querySelector('.back-chat').onclick=()=>showPage('chat');
+    $('bank-chapter').innerHTML='<option value="">全部章节</option>'+INDEX.chapters.filter(c=>c.exerciseCount).map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join('');
+    $('check-only').onchange=()=>{state.bankLimit=12;renderBank();};
+    $('bank-chapter').onchange=e=>{state.bankChapter=e.target.value;state.bankQuery='';state.bankLimit=12;renderBank();};
+    $('level').onchange=e=>{state.level=e.target.value;state.bankLimit=12;renderBank();};
+    ['input','final-answer-input'].forEach(id=>$(id).oninput=saveDraft);
+    $('final-answer-input').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send();};
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){
+        if (!$('settings-modal').classList.contains('hidden')) return closeSettings();
+        $('img-lightbox').classList.add('hidden');
+        document.querySelector('.workspace').classList.remove('reading');
+      }
+    });
     $('hero-demo-ch13').onclick = () => {
       const q = BANK.findById('ch13-a1');
       switchMode('引导式解题', true);
@@ -1478,21 +1712,28 @@
     document.querySelectorAll('[data-side-tab]').forEach(b => {
       b.onclick = () => switchSideTab(b.dataset.sideTab);
     });
-    $('bank-src-core').onclick = () => { state.bankSource = 'core'; state.bankTopic = '全部'; state.bankLimit = 24; renderBank(); };
-    $('bank-src-guide').onclick = () => { state.bankSource = 'guide'; state.bankTopic = '全部'; state.bankLimit = 24; renderBank(); };
+    $('bank-src-core').onclick = () => { state.bankSource = 'core'; state.bankTopic = '全部'; state.bankChapter='';state.bankQuery='';state.bankLimit = 12; renderBank(); };
+    $('bank-src-guide').onclick = () => { state.bankSource = 'guide'; state.bankTopic = '全部'; state.bankChapter='';state.bankQuery='';state.bankLimit = 12; renderBank(); };
     $('bank-search').oninput = e => { state.bankQuery = e.target.value; state.bankLimit = 24; renderBank(); };
     $('bank-more').onclick = () => { state.bankLimit += 24; renderBank(); };
     $('load-random').onclick = () => {
-      const pool = state.bankSource === 'core' ? BANK.CORE_QUESTIONS : BANK.getGuideExercises('ALL');
-      if (pool.length) loadQuestion(pool[Math.floor(Math.random() * pool.length)]);
+      const pool = state.filtered;
+      if (pool.length) loadQuestion(pool[Math.floor(Math.random()*pool.length)]);
+    };
+    $('solution').onclick = showSolution;
+    $('similar').onclick = () => loadQuestion(nextQuestion(state.currentQuestion));
+    $('collect').onclick = () => {
+      const q = state.currentQuestion;
+      if (state.wrong.some(w=>w.questionId===q.id)) return showPage('review');
+      const last = activeMessages().slice().reverse().find(m=>m.role==='user');
+      recordWrongItem(q,[$('final-answer-input').value,$('input').value].filter(Boolean).join(' ') || last?.text,'主动收藏');
     };
 
     // 发送与快捷键
     $('send').onclick = send;
     $('stop-btn').onclick = () => { if (state.abortController) state.abortController.abort(); };
-    $('unload-q-btn').onclick = unloadQuestion;
     $('hint-btn').onclick = triggerNextHint;
-    $('quick-grade-btn').onclick = () => switchMode('解答批改');
+    $('quick-grade-btn').onclick = () => { switchMode('解答批改'); $('input').focus(); };
     document.querySelectorAll('[data-q]').forEach(b => {
       b.onclick = () => {
         $('input').value = b.dataset.q;
@@ -1500,21 +1741,25 @@
       };
     });
     $('input').addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      if (e.key === 'Enter' && !e.isComposing && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         send();
       }
     });
     // LaTeX 快捷符号插入
+    let lastField = $('input');
+    for (const field of [$('input'),$('final-answer-input')]) field.onfocus=()=>{lastField=field;};
     document.querySelectorAll('.sym-btn').forEach(b => {
       b.onclick = () => {
-        const ta = $('input');
+        const ta = lastField === $('final-answer-input') && state.currentQuestion?.answer ? lastField : $('input');
         const sym = b.dataset.insert;
         const start = ta.selectionStart || 0;
         const end = ta.selectionEnd || 0;
         ta.value = ta.value.slice(0, start) + sym + ta.value.slice(end);
         ta.focus();
-        ta.selectionStart = ta.selectionEnd = start + sym.length;
+        const slot = sym.indexOf('{}');
+        ta.selectionStart = ta.selectionEnd = start + (slot < 0 ? sym.length : slot+1);
+        saveDraft();
       };
     });
 
@@ -1539,14 +1784,15 @@
     $('return-banner-close').onclick = () => $('return-banner').classList.add('hidden');
     $('export-chat').onclick = exportChat;
     $('clear-chat').onclick = () => {
-      state.messagesByMode[state.mode] = [];
+      if(state.isStreaming || !confirm('清空本次对话？草稿和错题会保留。')) return;
+      activeMessages().length=0;
       saveMessages();
       paintChatlog();
     };
     $('export-records').onclick = exportReviewNotes;
     $('clear-wrong').onclick = () => {
       if (!confirm('确认清空当前浏览器内的错题本与诊断记录？')) return;
-      state.wrong = [];
+      state.wrong = []; state.activeTransferId=null; updateComposer(); refreshHome();
       state.records = [];
       saveWrong();
       saveRecords();
@@ -1560,13 +1806,15 @@
   initMvtInteractive();
   initGuideChapterSelect();
   renderModebar();
-  renderBank();
+  restoreDraft();
   bindChatResize();
   bindEvents();
   refreshChannelStatus();
 
   if (!handleDeepLink()) {
     const hash = location.hash.slice(1);
-    showPage(['home', 'nav', 'chat', 'review'].includes(hash) ? hash : 'home');
+    const last = BANK.findById(localStorage.getItem('sx-last'));
+    if (hash==='chat' && last) loadQuestion(last);
+    else showPage(['home', 'nav', 'chat', 'review'].includes(hash) ? hash : 'home');
   }
 })();

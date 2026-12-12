@@ -106,14 +106,35 @@ test('三级范围护栏：放开单变量积分/级数，仅拦多元/实变/�
   assert.equal(P.isOutOfScope('计算二重积分 ∬_D x y dx dy'), true);
   assert.equal(P.isOutOfScope('求多元函数偏导数与梯度'), true);
 });
-test('全书白名单索引完整性：37 章、75 图、336 题全部就位', () => {
+test('全书白名单索引完整性：37 章、75 图、356 题全部就位', () => {
   assert.equal(IDX.chapterCount, 37);
   assert.equal(IDX.svgCount, 75);
-  assert.equal(IDX.totalExercises, 336);
+  assert.equal(IDX.totalExercises, 356);
   const matched = P.matchGuideChapters('拉格朗日中值定理 割线斜率', q13);
   assert.equal(matched[0].id, 'ch13');
 });
 
+test('分数、小数与精确值边界', () => {
+  assert.equal(G.evaluateSeparatedAnswer(q13,'3.001','').status,'wrong');
+  assert.equal(G.evaluateSeparatedAnswer(B.findById('ch02-1mcos'),'.5','').status,'correct');
+  assert.equal(G.evaluateSeparatedAnswer(B.findById('ch02-squeeze'),0,'').status,'correct');
+  assert.equal(G.evaluateSeparatedAnswer(q13,'1/0','').status,'route_ai');
+});
+test('等价写法未识别时保留给人工或 AI 核对',()=>{
+  const q=B.findById('ch04-chain');
+  assert.equal(G.evaluateSeparatedAnswer(q,'2*x/(x^2+1)','').status,'correct');
+  assert.equal(G.evaluateSeparatedAnswer(q,'2/(x+1/x)','').status,'route_ai');
+});
+test('题库编号、正文与章节题解完整，无冲突',()=>{
+  const all=B.getGuideExercises();
+  assert.equal(all.length,356);
+  assert.equal(new Set([...B.CORE_QUESTIONS,...all].map(q=>q.id)).size,384);
+  assert.ok(all.every(q=>q.solution && !q.text.endsWith('…')));
+  assert.equal(B.findById('guide-ch13-a2').answer[0],'2');
+  assert.equal(B.findById('ch13-a2').answer[0],'1');
+  assert.ok(B.CORE_QUESTIONS.every(q=>B.findById(q.transferId)));
+  assert.equal(P.matchGuideChapters('隐函数求导',null)[0].id,'ch5');
+});
 const failed = results.filter(r => !r.pass);
 console.log(`\n=== 汇总：${results.length - failed.length} / ${results.length} 通过 ===`);
 if (failed.length) process.exit(1);

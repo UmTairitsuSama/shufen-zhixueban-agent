@@ -5,10 +5,11 @@
 """
 from pathlib import Path
 import json
+import os
 import re
 import shutil
 
-MIT_ROOT = Path(r"C:\Users\Songq\Documents\Codex\mit-18.01")
+MIT_ROOT = Path(os.environ.get("MIT_GUIDE_ROOT", "../mit-18.01"))
 AGENT_ROOT = Path(__file__).resolve().parents[1]
 DEEP_VERIFIED_CHS = {1, 2, 8, 13, 32}
 
@@ -64,8 +65,6 @@ def extract_exercises(text: str):
         m = re.match(r"^(\d+)\.\s*(?:（[^）]*）)?\s*(.+)$", l)
         if m and cur:
             qtxt = clean_md_line(m.group(2))
-            if len(qtxt) > 150:
-                qtxt = qtxt[:147] + "…"
             groups[cur].append({"num": int(m.group(1)), "text": qtxt})
     return groups
 
@@ -169,3 +168,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import subprocess, sys
+    subprocess.run([sys.executable, str(AGENT_ROOT / 'scripts' / 'sync_exercises.py'), str(MIT_ROOT / 'site' / 'index.html')], check=True)
