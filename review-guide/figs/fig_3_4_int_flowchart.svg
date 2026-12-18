@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 240" width="740" height="240">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1B365D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#2B6CB0"/>
+    </marker>
+    <marker id="arr-pine" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1F6E5A"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#B45309"/>
+    </marker>
+    <pattern id="hatch-blue" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#2B6CB0" stroke-width="1" stroke-opacity="0.34"/>
+    </pattern>
+    <pattern id="hatch-pine" width="6" height="6" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#1F6E5A" stroke-width="1" stroke-opacity="0.36"/>
+    </pattern>
+    <pattern id="hatch-amber" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#B45309" stroke-width="1" stroke-opacity="0.34"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="740" height="240" fill="#FFFFFF"/>
+
+  <rect x="8" y="8" width="724" height="224" rx="6" fill="#FAFBFD" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="370" y="28" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="11.8" font-weight="bold" fill="#1B365D">拿到一道积分题，30 秒选定方法的四步决策流</text>
+
+  <!-- Step 1 -->
+  <rect x="20" y="46" width="154" height="122" rx="6" fill="#F2F6FA" stroke="#1B365D" stroke-width="1.5"/>
+  <rect x="20" y="46" width="154" height="24" rx="6" fill="#1B365D"/>
+  <text x="97" y="62" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">① 先看化简与对称</text>
+  <text x="29" y="86" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· 拆项 / 倍角降幂 / 配方</text>
+  <text x="29" y="104" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· 对称区间 [-a,a] 查奇偶</text>
+  <text x="29" y="122" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· 有理假分式先长除裂项</text>
+  <text x="29" y="142" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" font-weight="bold" fill="#1F6E5A">→ 能直套积分表立刻出！</text>
+
+  <!-- Step 2 -->
+  <rect x="198" y="46" width="158" height="122" rx="6" fill="#F1F8F5" stroke="#1F6E5A" stroke-width="1.5"/>
+  <rect x="198" y="46" width="158" height="24" rx="6" fill="#1F6E5A"/>
+  <text x="277" y="62" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">② 查“导数配对”凑微分</text>
+  <text x="207" y="86" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· 见 x dx → d(x²)</text>
+  <text x="207" y="104" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· 见 dx/x → d(ln|x|)</text>
+  <text x="207" y="122" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· 见 dx/(1+x²) → d(arctan x)</text>
+  <text x="207" y="142" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" font-weight="bold" fill="#1F6E5A">→ 第一类换元法（最快！）</text>
+
+  <!-- Step 3 -->
+  <rect x="380" y="46" width="160" height="122" rx="6" fill="#F2F6FA" stroke="#2B6CB0" stroke-width="1.5"/>
+  <rect x="380" y="46" width="160" height="24" rx="6" fill="#2B6CB0"/>
+  <text x="460" y="62" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">③ 去根号 / 对称换元</text>
+  <text x="389" y="86" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· ⁿ√(ax+b) → 整体令 t</text>
+  <text x="389" y="104" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· √(a²±x²) → 三角代换</text>
+  <text x="389" y="122" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· 对称定积分 → t = a+b-x</text>
+  <text x="389" y="142" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" font-weight="bold" fill="#2B6CB0">→ 定积分换元同步改限！</text>
+
+  <!-- Step 4 -->
+  <rect x="564" y="46" width="156" height="122" rx="6" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+  <rect x="564" y="46" width="156" height="24" rx="6" fill="#B45309"/>
+  <text x="642" y="62" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.8" font-weight="bold" fill="#FFFFFF">④ 异类相乘 → 分部积分</text>
+  <text x="573" y="86" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· 口诀定 u：反·对·幂·指·三</text>
+  <text x="573" y="104" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· 单独 ln / arctan 令 dv=dx</text>
+  <text x="573" y="122" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" fill="#1A202C">· eᵃˣsin bx 两次回现移项</text>
+  <text x="573" y="142" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.6" font-weight="bold" fill="#B45309">→ 复合内层先换元再分部</text>
+
+  <line x1="175" y1="107" x2="196" y2="107" stroke="#1B365D" stroke-width="1.8" marker-end="url(#arr-navy)"/>
+  <line x1="357" y1="107" x2="378" y2="107" stroke="#1F6E5A" stroke-width="1.8" marker-end="url(#arr-pine)"/>
+  <line x1="541" y1="107" x2="562" y2="107" stroke="#2B6CB0" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+
+  <rect x="20" y="182" width="700" height="36" rx="4" fill="#FFFFFF" stroke="#1F6E5A" stroke-width="1"/>
+  <text x="370" y="204" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.6" font-weight="bold" fill="#1F6E5A">终极铁律：不定积分算完立刻“求导回验”（10 秒查出漏负号/漏系数）＋ 末尾必加 + C！</text>
+
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 238" width="740" height="238">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1B365D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#2B6CB0"/>
+    </marker>
+    <marker id="arr-pine" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1F6E5A"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#B45309"/>
+    </marker>
+    <pattern id="hatch-blue" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#2B6CB0" stroke-width="1" stroke-opacity="0.34"/>
+    </pattern>
+    <pattern id="hatch-pine" width="6" height="6" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#1F6E5A" stroke-width="1" stroke-opacity="0.36"/>
+    </pattern>
+    <pattern id="hatch-amber" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#B45309" stroke-width="1" stroke-opacity="0.34"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="740" height="238" fill="#FFFFFF"/>
+
+  <rect x="10" y="10" width="720" height="218" rx="6" fill="#FAFBFD" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="370" y="30" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="11.5" font-weight="bold" fill="#1B365D">已知平行截面面积求体积：两垂直圆柱公共部分的水平正方形截面（教材图 3.14）</text>
+
+  <!-- 左图：第一卦限 1/8 牟合方盖示意 -->
+  <line x1="150" y1="176" x2="82" y2="210" stroke="#1B365D" stroke-width="1.3" marker-end="url(#arr-navy)"/>
+  <line x1="150" y1="176" x2="296" y2="196" stroke="#1B365D" stroke-width="1.3" marker-end="url(#arr-navy)"/>
+  <line x1="150" y1="176" x2="150" y2="48" stroke="#1B365D" stroke-width="1.3" marker-end="url(#arr-navy)"/>
+  <text x="72" y="214" font-family="Georgia, serif" font-style="italic" font-size="11.5" fill="#1B365D">x</text>
+  <text x="302" y="200" font-family="Georgia, serif" font-style="italic" font-size="11.5" fill="#1B365D">y</text>
+  <text x="156" y="52" font-family="Georgia, serif" font-style="italic" font-size="11.5" fill="#1B365D">z</text>
+
+  <!-- 底面正方形 1/4 -->
+  <polygon points="150,176 102,200 198,213 246,189" fill="#2B6CB0" fill-opacity="0.10" stroke="#2B6CB0" stroke-width="1.2"/>
+  <!-- 两条 1/4 圆弧拱顶 -->
+  <path d="M 150,76 Q 225,84 246,189" fill="none" stroke="#1B365D" stroke-width="2"/>
+  <path d="M 150,76 Q 116,120 102,200" fill="none" stroke="#1B365D" stroke-width="2"/>
+  <path d="M 150,76 Q 186,128 198,213" fill="none" stroke="#1B365D" stroke-width="1.6" stroke-dasharray="4,2"/>
+
+  <!-- 高度 z 处的水平正方形截面 -->
+  <polygon points="150,126 118,142 184,151 216,135" fill="#1F6E5A" fill-opacity="0.28" stroke="#1F6E5A" stroke-width="2"/>
+  <text x="165" y="143" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.2" font-weight="bold" fill="#1F6E5A">截面 A(z)</text>
+  <text x="132" y="128" font-family="Georgia, serif" font-style="italic" font-size="10.5" font-weight="bold" fill="#B45309">z</text>
+  <circle cx="150" cy="126" r="2.8" fill="#B45309"/>
+  <text x="150" y="70" text-anchor="end" font-family="Georgia, serif" font-style="italic" font-size="10.5" fill="#1B365D">R</text>
+
+  <!-- 右侧解析框 -->
+  <rect x="358" y="54" width="350" height="156" rx="6" fill="#FFFFFF" stroke="#1F6E5A" stroke-width="1.2"/>
+  <text x="533" y="76" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="10.5" font-weight="bold" fill="#1F6E5A">切面包法（平行截面体积公式）</text>
+  <text x="372" y="100" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.4" fill="#1A202C">· 两圆柱方程：x² + z² = R² 与 y² + z² = R²</text>
+  <text x="372" y="120" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.4" fill="#1A202C">· 在高度 z 处水平切一刀，x、y 均满足 |x|,|y| ≤ √(R² − z²)</text>
+  <text x="372" y="140" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.4" fill="#1A202C">· 截面是边长 2√(R² − z²) 的正方形，面积 A(z) = 4(R² − z²)</text>
+  <text x="533" y="168" text-anchor="middle" font-family="Georgia, serif" font-size="11.5" font-weight="bold" fill="#1B365D">V = ∫₋ᴿᴿ A(z) dz = 8 ∫₀ᴿ (R² − z²) dz = (16/3) R³</text>
+  <text x="533" y="194" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#5A6577">记住核心思路：只要写出截面面积 A(t)，积分 ∫ₐᵇ A(t) dt 即得体积！</text>
+
+</svg>

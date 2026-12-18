@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 234" width="740" height="234">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1B365D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#2B6CB0"/>
+    </marker>
+    <marker id="arr-pine" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1F6E5A"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#B45309"/>
+    </marker>
+    <pattern id="hatch-blue" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#2B6CB0" stroke-width="1" stroke-opacity="0.34"/>
+    </pattern>
+    <pattern id="hatch-pine" width="6" height="6" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#1F6E5A" stroke-width="1" stroke-opacity="0.36"/>
+    </pattern>
+    <pattern id="hatch-amber" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#B45309" stroke-width="1" stroke-opacity="0.34"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="740" height="234" fill="#FFFFFF"/>
+
+  <text x="370" y="24" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="13" font-weight="bold" fill="#1B365D">《工科数学分析（上）》四章核心逻辑全景图</text>
+  <rect x="16" y="36" width="336" height="22" rx="4" fill="#F8F7F4" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="184" y="51" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.8" font-weight="bold" fill="#4A5568">前半部分：前置知识专题刷题库（省略概念长讲，直接按类狂刷）</text>
+  <rect x="388" y="36" width="336" height="22" rx="4" fill="#F1F8F5" stroke="#B7D9CE" stroke-width="1"/>
+  <text x="556" y="51" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.8" font-weight="bold" fill="#1F6E5A">后半部分：核心新知零基础通俗精讲 ＋ 每段紧跟分类专题</text>
+
+  <rect x="16" y="70" width="156" height="122" rx="6" fill="#F2F6FA" stroke="#1B365D" stroke-width="1.6"/>
+  <rect x="16" y="70" width="156" height="26" rx="6" fill="#1B365D"/>
+  <text x="94" y="87" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="10.8" font-weight="bold" fill="#FFFFFF">第 1 章 极限与连续</text>
+  <text x="94" y="112" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.5" font-weight="bold" fill="#2B6CB0">底层工具：逼近与误差</text>
+  <text x="26" y="130" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· 等价替换 / 洛必达 / 泰勒</text>
+  <text x="26" y="146" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· 幂指极限与数列夹逼</text>
+  <text x="26" y="162" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· 连续性与间断点分类</text>
+  <text x="94" y="182" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.5" font-weight="bold" fill="#5A6577">6 大专题 ＋ 总复习</text>
+
+  <rect x="196" y="70" width="156" height="122" rx="6" fill="#F2F6FA" stroke="#1B365D" stroke-width="1.6"/>
+  <rect x="196" y="70" width="156" height="26" rx="6" fill="#1B365D"/>
+  <text x="274" y="87" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="10.8" font-weight="bold" fill="#FFFFFF">第 2 章 微分学与应用</text>
+  <text x="274" y="112" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.5" font-weight="bold" fill="#2B6CB0">局部变化率：以直代曲</text>
+  <text x="206" y="130" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· 隐函数/参数/高阶求导</text>
+  <text x="206" y="146" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· 极值拐点渐近线作图</text>
+  <text x="206" y="162" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· 微分中值定理与不等式</text>
+  <text x="274" y="182" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.5" font-weight="bold" fill="#5A6577">7 大专题 ＋ 总复习</text>
+
+  <rect x="388" y="70" width="156" height="122" rx="6" fill="#F1F8F5" stroke="#1F6E5A" stroke-width="1.8"/>
+  <rect x="388" y="70" width="156" height="26" rx="6" fill="#1F6E5A"/>
+  <text x="466" y="87" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="10.8" font-weight="bold" fill="#FFFFFF">第 3 章 一元函数积分学</text>
+  <text x="466" y="112" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.5" font-weight="bold" fill="#1F6E5A">整体累积：微分的逆运算</text>
+  <text x="398" y="130" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· 定积分性质与变限求导</text>
+  <text x="398" y="146" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· 换元/分部/面积与体积</text>
+  <text x="398" y="162" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· 反常积分与 Γ / Beta 函数</text>
+  <text x="466" y="182" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.5" font-weight="bold" fill="#1F6E5A">7 段精讲 · 17 专题 ＋ 总复习</text>
+
+  <rect x="568" y="70" width="156" height="122" rx="6" fill="#FFFBEB" stroke="#B45309" stroke-width="1.8"/>
+  <rect x="568" y="70" width="156" height="26" rx="6" fill="#B45309"/>
+  <text x="646" y="87" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="10.8" font-weight="bold" fill="#FFFFFF">第 4 章 常微分方程</text>
+  <text x="646" y="112" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9.5" font-weight="bold" fill="#B45309">动态建模：由导数反推函数</text>
+  <text x="578" y="130" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· 一阶五型与可降阶方程</text>
+  <text x="578" y="146" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· 常系数齐次与特解待定</text>
+  <text x="578" y="162" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.8" fill="#1A202C">· Euler 方程与方程组矩阵</text>
+  <text x="646" y="182" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.5" font-weight="bold" fill="#B45309">8 段精讲 · 12 专题 ＋ 总复习</text>
+
+  <line x1="173" y1="131" x2="194" y2="131" stroke="#1B365D" stroke-width="1.8" marker-end="url(#arr-navy)"/>
+  <line x1="353" y1="131" x2="386" y2="131" stroke="#2B6CB0" stroke-width="2.0" marker-end="url(#arr-blue)"/>
+  <text x="370" y="123" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8" font-weight="bold" fill="#2B6CB0">N–L</text>
+  <line x1="545" y1="131" x2="566" y2="131" stroke="#1F6E5A" stroke-width="1.8" marker-end="url(#arr-pine)"/>
+
+  <path d="M 646,194 L 646,214 L 94,214 L 94,195" fill="none" stroke="#64748B" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arr-navy)"/>
+  <rect x="200" y="203" width="340" height="22" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="370" y="218" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="9" font-weight="bold" fill="#1B365D">期末高频交叉：变限积分求极限/导数 · 积分方程转微分方程 · 卷 21 全真自测</text>
+
+</svg>

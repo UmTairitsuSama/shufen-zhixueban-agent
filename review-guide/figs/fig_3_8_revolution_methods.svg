@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 254" width="740" height="254">
+  <defs>
+    <marker id="arr-navy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1B365D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#2B6CB0"/>
+    </marker>
+    <marker id="arr-pine" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1F6E5A"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#B45309"/>
+    </marker>
+    <pattern id="hatch-blue" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#2B6CB0" stroke-width="1" stroke-opacity="0.34"/>
+    </pattern>
+    <pattern id="hatch-pine" width="6" height="6" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#1F6E5A" stroke-width="1" stroke-opacity="0.36"/>
+    </pattern>
+    <pattern id="hatch-amber" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#B45309" stroke-width="1" stroke-opacity="0.34"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="740" height="254" fill="#FFFFFF"/>
+
+  <rect x="8" y="8" width="724" height="238" rx="6" fill="#FAFBFD" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="370" y="28" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="11.5" font-weight="bold" fill="#1B365D">旋转体体积三大招总对比（教材例 4.5 / 图 3.15：双曲线 xy = a 在 [a, 2a] 上）</text>
+
+  <!-- (a) 圆盘法 绕 x 轴 -->
+  <rect x="18" y="42" width="224" height="194" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="130" y="59" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="10" font-weight="bold" fill="#1B365D">(1) 绕 x 轴：圆盘法</text>
+  <line x1="34" y1="142" x2="226" y2="142" stroke="#B45309" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arr-amber)"/>
+  <line x1="48" y1="186" x2="48" y2="68" stroke="#1B365D" stroke-width="1.2" marker-end="url(#arr-navy)"/>
+  <path d="M 88,92 Q 130,112 184,117" fill="none" stroke="#1B365D" stroke-width="2"/>
+  <path d="M 88,192 Q 130,172 184,167" fill="none" stroke="#1B365D" stroke-width="1.3" stroke-dasharray="3,2"/>
+  <!-- 薄圆盘 -->
+  <ellipse cx="132" cy="142" rx="8" ry="32" fill="#2B6CB0" fill-opacity="0.22" stroke="#2B6CB0" stroke-width="1.5"/>
+  <ellipse cx="140" cy="142" rx="8" ry="30" fill="#2B6CB0" fill-opacity="0.14" stroke="#2B6CB0" stroke-width="1.2"/>
+  <text x="130" y="206" text-anchor="middle" font-family="Georgia, serif" font-size="10" font-weight="bold" fill="#2B6CB0">dV = π y² dx</text>
+  <text x="130" y="224" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.4" fill="#4A5568">细条垂直于旋转轴 → 圆盘</text>
+
+  <!-- (b) 圆环法 绕 y = 1 -->
+  <rect x="258" y="42" width="224" height="194" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="370" y="59" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="10" font-weight="bold" fill="#B45309">(2) 绕 y = 1：圆环法（大圆减空心）</text>
+  <line x1="274" y1="166" x2="466" y2="166" stroke="#1B365D" stroke-width="1.2" marker-end="url(#arr-navy)"/>
+  <line x1="288" y1="184" x2="288" y2="68" stroke="#1B365D" stroke-width="1.2" marker-end="url(#arr-navy)"/>
+  <!-- 旋转轴 y = 1 -->
+  <line x1="274" y1="112" x2="466" y2="112" stroke="#B45309" stroke-width="1.7" stroke-dasharray="5,3"/>
+  <text x="266" y="106" font-family="Georgia, serif" font-size="9" font-weight="bold" fill="#B45309">y=1</text>
+  <!-- 外大圆环与内空心圆 -->
+  <ellipse cx="378" cy="112" rx="11" ry="54" fill="#B45309" fill-opacity="0.16" stroke="#B45309" stroke-width="1.5"/>
+  <ellipse cx="378" cy="112" rx="5" ry="24" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.2" stroke-dasharray="2,2"/>
+  <text x="370" y="206" text-anchor="middle" font-family="Georgia, serif" font-size="9.8" font-weight="bold" fill="#B45309">dV = π [1² − (1−y)²] dx</text>
+  <text x="370" y="224" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.4" fill="#B45309">切记是 R² − r²，绝非 (R−r)²！</text>
+
+  <!-- (c) 圆柱壳法 绕 y 轴 -->
+  <rect x="498" y="42" width="224" height="194" rx="5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="610" y="59" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="10" font-weight="bold" fill="#1F6E5A">(3) 绕 y 轴：圆柱壳法（剥洋葱）</text>
+  <line x1="516" y1="168" x2="708" y2="168" stroke="#1B365D" stroke-width="1.2" marker-end="url(#arr-navy)"/>
+  <line x1="610" y1="184" x2="610" y2="68" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arr-amber)"/>
+  <!-- 同轴圆柱薄壳 -->
+  <ellipse cx="610" cy="116" rx="44" ry="11" fill="#1F6E5A" fill-opacity="0.14" stroke="#1F6E5A" stroke-width="1.5"/>
+  <ellipse cx="610" cy="168" rx="44" ry="11" fill="none" stroke="#1F6E5A" stroke-width="1.4" stroke-dasharray="3,2"/>
+  <line x1="566" y1="116" x2="566" y2="168" stroke="#1F6E5A" stroke-width="1.6"/>
+  <line x1="654" y1="116" x2="654" y2="168" stroke="#1F6E5A" stroke-width="1.6"/>
+  <rect x="650" y="116" width="8" height="52" fill="#1F6E5A" fill-opacity="0.32" stroke="#1F6E5A" stroke-width="1"/>
+  <text x="610" y="206" text-anchor="middle" font-family="Georgia, serif" font-size="10" font-weight="bold" fill="#1F6E5A">dV = 2π x · y dx</text>
+  <text x="610" y="224" text-anchor="middle" font-family="Microsoft YaHei, SimHei, sans-serif" font-size="8.4" fill="#1F6E5A">细条平行于轴 → 周长2πx × 高y × 厚dx</text>
+
+</svg>
