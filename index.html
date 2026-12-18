@@ -34,7 +34,6 @@
         <button data-scroll="nav">章节学习</button>
         <button data-scroll="chat">练习与答疑</button>
         <button data-scroll="review">错题本<span id="due-count"></span></button>
-        <a class="nav-link review-guide-nav" href="review-guide.html">复习学案</a>
       </nav>
       <div class="topbar-right">
         <span id="channel-pill" class="status-pill" title="当前模型连接通道状态">
@@ -65,7 +64,6 @@
           <div class="actions">
             <button class="btn primary" id="hero-demo-ch13">做一道入门题 →</button>
             <button class="btn secondary" id="hero-start">向助教提问</button>
-            <a class="btn gold" href="review-guide.html">期末复习学案</a>
           </div>
           <div id="home-progress" class="home-progress"></div>
         </div>
@@ -159,43 +157,6 @@
             <svg viewBox="0 0 88 68"><path d="M6 5L44 58L82 5"/><circle cx="44" cy="58" r="4"/></svg>
             <small>第 32 章 · 洛必达法则</small><strong>点处不可导，还能用吗？</strong><span>检查去心邻域内的条件 →</span>
           </button>
-        </div>
-      </section>
-
-      <!-- 期末复习学案专栏（点击进入独立子页面像正常网页一样直接阅读 / 下载 PDF 到电脑） -->
-      <section class="pathways" id="final-study-guide" aria-label="期末复习学案专栏">
-        <div class="section-head">
-          <div>
-            <h2>复习学案</h2>
-            <p class="section-intro">《数学分析期末复习学案》（工科数学分析上 · 448 题 + 15 段通俗精讲），点击即可进入网页直接阅读，或下载完整 PDF 到电脑。</p>
-          </div>
-          <a class="btn ghost sm" href="review-guide.html">进入在线阅读 →</a>
-        </div>
-        <div class="review-guide-spotlight">
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="badge ok">原生网页流式阅读 · 448 题交互解析</span>
-              <span class="badge gold">CC BY-NC-SA 4.0 非商业共享</span>
-            </div>
-            <h3>《数学分析期末复习学案》· 零基础预习与期末专题复习双轨手册</h3>
-            <p class="hint" style="font-size:13.5px;line-height:1.68;margin:0">
-              第 1～2 章拆分为 13 个高频真题专题直入刷题；第 3～4 章通俗精讲积分与常微分方程并配高清矢量图与速查卡；每道题支持就地展开「提示①」「提示②」与「规范解答与错因」，卷末附 2024–2025 A 卷（预留卷 21）裸考自测。
-            </p>
-            <div class="review-guide-pills">
-              <a class="section-link" href="review-guide.html#guide">7天/3天冲刺表 ↗</a>
-              <a class="section-link" href="review-guide.html#ch01">第 1 章 极限与连续 ↗</a>
-              <a class="section-link" href="review-guide.html#ch02">第 2 章 一元微分学 ↗</a>
-              <a class="section-link" href="review-guide.html#ch03">第 3 章 一元积分学 ↗</a>
-              <a class="section-link" href="review-guide.html#ch04">第 4 章 常微分方程 ↗</a>
-              <a class="section-link" href="review-guide.html#reserve">预留卷 21 全真自测 ↗</a>
-            </div>
-          </div>
-          <div class="review-guide-cta">
-            <a class="btn primary" href="review-guide.html">📖 在线阅读复习学案</a>
-            <a class="btn gold" href="review-guide/math-analysis-final-review.pdf" download="数学分析期末复习学案_provided_by_songqi.pdf">⬇ 下载 PDF 到电脑（521页）</a>
-            <a class="btn ghost sm" href="review-guide.html#paper-index">按原卷查题总索引（卷 14～34） ↗</a>
-            <div class="hint" style="text-align:center">网页直读 + 可打印 PDF 下载 · <strong>provided by: songqi</strong></div>
-          </div>
         </div>
       </section>
     </section>
@@ -359,13 +320,10 @@
 
   <footer class="footer">
     <div class="shell">
-      <div><strong>数分智学伴</strong> · 北京邮电大学《工科数学分析》数智实践大作业（选题 C1） · <strong>provided by: songqi</strong></div>
+      <div><strong>数分智学伴</strong> · 北京邮电大学《工科数学分析》数智实践大作业（选题 C1） · 作者：宋琪</div>
       <div>融合教材：《MIT 18.01 单变量微积分中文自学学案》（作者署名 UmTairstsuSama（Songqi），改编自 MIT OCW 18.01 David Jerison Fall 2006，遵循 CC BY-NC-SA 4.0；中文自编解答非 MIT 官方答案）</div>
     </div>
   </footer>
-
-  <!-- 页面右下角固定作者标识 -->
-  <div class="author-badge" aria-label="作者标识">provided by: songqi</div>
 
   <!-- API 设置与公共机隐私管理弹窗 -->
   <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
